@@ -16,7 +16,7 @@ export function ProjectsPanel({ onOpen }: { onOpen: (id: SpotId) => void }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
       {projects.map((p) => (
         <article key={p.id} className="flex flex-col gap-2">
-          <Image src={p.image} alt={`${p.title} screenshot`} width={480} height={360} className="w-full aspect-[4/3] object-cover bg-[#EDE9E0] border-2 border-[#1D2127]" />
+          {p.image && <Image src={p.image} alt="" width={480} height={360} className="w-full aspect-[4/3] object-cover bg-[#EDE9E0] border-2 border-[#1D2127]" />}
           <h3 className="font-pixel text-lg leading-tight">{p.title}</h3>
           <p className="text-sm leading-relaxed text-[#3A3F4A] line-clamp-4">{p.description}</p>
           {p.note && <p className="text-xs italic text-[#5B6270]">{p.note}</p>}
@@ -26,6 +26,7 @@ export function ProjectsPanel({ onOpen }: { onOpen: (id: SpotId) => void }) {
             ))}
           </div>
           <div className="flex flex-wrap gap-3">
+            <a className={link} href={`/projects/${p.slug}`}>{p.writeupOrder ? 'Read writeup' : 'Project details'}</a>
             {p.liveUrl && <a className={link} href={p.liveUrl} target="_blank" rel="noopener noreferrer">Live site</a>}
             {p.githubUrl && <a className={link} href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>}
             {p.videoUrl && <a className={link} href={p.videoUrl} target="_blank" rel="noopener noreferrer">Video</a>}
@@ -105,7 +106,7 @@ export function AboutMePanel({ onOpen }: { onOpen: (id: SpotId) => void }) {
         {[
           ['Hometown', 'Laredo, TX'],
           ['School', 'UT Austin, ECE'],
-          ['Now', 'Amazon, Seattle'],
+          ['Last summer', 'Amazon, Seattle'],
         ].map(([k, v]) => (
           <div key={k} className="flex flex-col gap-0.5 bg-[#EDE9E0] px-3 py-2">
             <span className="text-xs text-[#5B6270]">{k}</span>

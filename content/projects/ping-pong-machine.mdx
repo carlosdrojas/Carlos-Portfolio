@@ -1,0 +1,47 @@
+## What I built
+
+For our embedded systems lab competition, three classmates and I built a machine you could practice against by yourself. I designed the first PCB revision, soldered both boards and led bring-up. I was responsible for power, round control, the LCD, buttons and the UART link.
+
+We ran a full **30-second round** with both boards, from the Start button to the last counted return. We placed fourth out of 20 teams.
+
+## Two boards, one layout
+
+<Diagram nodes={[
+  ["Player end","Two Sharp sensors, buttons and LCD","UART"],
+  ["Launcher","Flywheels, feed gate and aim servos","Ball"],
+  ["Return funnel","Three IR beams feed the launcher counter"]
+]} caption="Board B sends the target zone every 100 ms. Board A sends return counts back over the same UART link." />
+
+<Photo src="/ink/traces.webp" alt="Copper traces and pads on the shared two-board PCB layout" points={[[52,40,"U1, the MSPM0 controller on both boards."],[15,80,"U3, the servo signal buffer populated on the launcher."],[72,96,"J6, the UART link between the boards."]]} caption="We populated different parts of the same PCB for each end of the table." />
+
+When the sensors see the player on the left, the launcher aims right. With no clear target, it cycles through a preset pattern. The launcher waits 1.5 seconds for the flywheels to spin up, then feeds a ball every 2.5 seconds. A single return can interrupt several beams, so the counter groups breaks less than 250 ms apart.
+
+## Dead servos
+
+The serial output showed pulses, but none of the servos moved. I switched to a test that held each line at a known level so I could follow it with a meter.
+
+1. Hold the three control lines high and read back PA7, PA8 and PA9 on the microcontroller.
+2. Check the corresponding inputs at the SN74AHCT125 buffer. A commanded high should also be present at the buffer.
+3. Compare the two ends of each connection before changing the PWM code.
+
+The controller read back a 1 on all three lines. The buffer inputs were only **100 to 140 mV**. Pins 14, 15 and 16 weren’t soldered to their pads. All three channels shared the same assembly fault.
+
+## The board that wouldn’t flash
+
+With power off, I measured less than 5 Ω between 3.3 V and ground on Board B. Board A measured about 1 MΩ. Pins 7 through 9 were bridged under the controller. I replaced the MCU and could flash the board again.
+
+We also needed gate drivers for the flywheel motors and had no time to order them. I suggested taking apart a hobby drone from Walmart. The parts inside drove our flywheels.
+
+## Current measurements
+
+<Results columns={["Board A operating state","Supply current"]} rows={[
+ ["Idle","24 mA"],["Servos holding","53 mA"],["Servos moving","318 mA"],
+ ["Flywheels at 25%","234 mA"],["Flywheels at 50%","407 mA"],["Flywheels at 75%","583 mA"],["Flywheels at 100%","774 mA"],
+ ["Shooting","769 mA"],["After Stop","23 mA"]
+]} caption="Multimeter readings from our final lab report, December 2026. Board B drew 113 to 114 mA. These readings do not capture startup peaks." />
+
+## What we verified
+
+The host tests recorded 254 checks across eight suites with zero failures. The PC tests could exercise control logic but couldn’t catch open solder joints. On the assembled machine we checked aiming, feeding, real returns and automatic stop at time up.
+
+The firmware sets a 300 ms link timeout. I don’t have a measured stop latency for a disconnected cable.

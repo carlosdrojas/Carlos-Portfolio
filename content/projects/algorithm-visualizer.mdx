@@ -1,0 +1,7 @@
+## Same grid, different searches
+
+Breadth-first search expands one layer at a time. Depth-first search follows a branch until it has to backtrack. I wanted that difference to be visible with the same walls and endpoints.
+
+<Diagram nodes={[["Grid", "Start, goal and walls", "Visit"], ["BFS or DFS", "Choose the next cell", "Draw"], ["Playback", "Show the order of exploration"]]} caption="Functional overview." />
+
+Try a long corridor with a short side path to the goal. On an unweighted grid, breadth-first search finds a shortest route. Depth-first search can reach the goal by a longer one.

@@ -1,0 +1,28 @@
+## Fitting classes around lunch
+
+Picking courses was easy. Finding sections that fit around work, lunch and each other took longer. I built an extension, catalog and schedule solver so students could search 11,473 sections across 5,182 courses in UT’s Spring 2027 catalog.
+
+## Architecture
+
+<Diagram nodes={[
+ ["Chrome extension","Read sections in a signed-in UT session","Sync"],
+ ["Postgres","Store the shared course catalog","Query"],
+ ["Web planner","TypeScript solver, comparisons and calendar export"]
+]} caption="UT credentials and cookies stay in the importing browser. Other students can use the planner without installing the extension." />
+
+<Photo src="/course-planner.jpg" alt="Course search results and a weekly schedule in You Tee" caption="A search with 35 valid schedules. Students can compare alternatives before saving one." />
+
+## Search order
+
+Say one course has two sections and another has twenty. My solver starts with the two-section course. When a meeting overlaps an existing class or a blocked time, it skips all schedules that would include that combination.
+
+## Edge cases
+
+<Results columns={["Input","Expected solver behavior"]} rows={[
+ ["Same time on different days","Keep both meetings"],
+ ["Lecture fits but lab conflicts","Reject the entire section"],
+ ["Back-to-back classes","Allow at zero gap, reject if a break is required"],
+ ["Online or TBA meeting","Do not invent a time conflict"]
+]} caption="Examples covered by the solver’s unit tests. A missing meeting time still needs a student’s review." />
+
+I kept the solver independent of the browser so I could test these cases with small schedules. For example, a Tuesday lecture and Thursday lab belong to one registration. If the lab overlaps a second course, keeping just the lecture would show a schedule nobody could actually register for. The planner also flags tight walks between buildings and exports calendars with UT holidays accounted for.

@@ -1,0 +1,32 @@
+## Which batteries need a technician?
+
+At a 48-hour hackathon, our team of three had to decide what to do with a fleet of faulted home batteries. Pulling a healthy inverter meant sending someone out to replace hardware for no reason. I built the response engine and fleet simulator. My teammates handled fault detection, login and the technician dashboard.
+
+We graded 47 cases against a hidden answer key. **40 matched. We pulled no healthy hardware and sent technicians on seven unnecessary visits.** All of this ran on synthetic telemetry and simulated devices.
+
+## Decision path
+
+<Diagram nodes={[
+  ["Planner","Claude or a fixed playbook selects catalog actions","Plan"],
+  ["Policy gate","Code checks risk and required approvals","Allow"],
+  ["Simulator","Run the approved step and read the device back"]
+]} caption="A proposal goes through a policy check before execution. If verification fails, the case advances to another step or escalates." />
+
+The model can propose a reboot. It can’t decide whether that reboot is allowed. A thermal safety case blocks remote actuation, and the simulator enforces that rule a second time. For an approved step, my verifier reads device status again before handing the case to an engineer for closure.
+
+<Video src="/ink/arca.mp4" poster="/arca.jpg" caption="Silent demo. The policy gate denies a remote reboot on a safety case. An operator approves dispatch and the visit appears on the timeline." />
+
+## What the test caught
+
+<Results columns={["Outcome","Cases","Interpretation"]} rows={[
+ ["Matched reference","40 of 47","Same outcome as the key"],
+ ["Wrong pulls","0","No healthy unit removed"],
+ ["Missed pulls","0","All required pulls identified"],
+ ["Extra visits","7","Field work the key didn’t require"]
+]} caption="End-to-end run with all requested approvals granted. The planner did not receive the answer key." />
+
+Five false alarms went through as safety events. Two gateway outages came back unknown. Both paths required a visit. Relaxing the safety gate would have hidden a diagnosis problem, so I’d start with those seven inputs.
+
+## Reproduce the result
+
+The response and simulation modules account for 116 of the project’s 147 tests. The [evaluation test](https://github.com/carlosdrojas/base-hackathon/blob/main/src/response/core-pack.test.ts) grades the simulator’s final state. The [response engine](https://github.com/carlosdrojas/base-hackathon/tree/main/src/response) and [simulator](https://github.com/carlosdrojas/base-hackathon/tree/main/src/sim) are separate so the planner can’t declare its own fix successful.

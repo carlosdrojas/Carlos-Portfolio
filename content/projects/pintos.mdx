@@ -1,0 +1,11 @@
+## A child can finish first
+
+A child may exit before its parent calls wait. The parent still needs the exit status. My teammate and I used semaphore-based synchronization so the parent can collect the result regardless of which process runs first.
+
+<Diagram nodes={[["User process", "Issue a system call", "Trap"], ["Kernel", "Validate addresses and manage descriptors", "Sync"], ["Parent and child", "Exchange completion status"]]} caption="Functional overview." />
+
+## Beyond system calls
+
+We added clock-based eviction, swap and frame pinning during system calls. Our file system used direct, indirect and doubly indirect blocks to let files grow.
+
+<Results columns={["Suite","Passed","Scope"]} rows={[["User programs","75 of 75","Calls, argument passing and process lifetime"],["Virtual memory","90 of 90","Paging and eviction"],["File system","134 of 136","Two current-directory removal cases failed"]]} caption="Team results from the three course test suites. The remaining failures involved removing a working directory and the persistence variant." />

@@ -17,7 +17,8 @@ export const experiences: Experience[] = [
     id: 4,
     title: "Software Engineer",
     company: "Debatable",
-    duration: "October 2026 - Present",
+    logo: "/ink/debatable.png",
+    duration: "September 2026 - November 2026",
     description: "Spearheaded Debatable 2.0, defining the spec and building the AWS platform to migrate a live product with 5,000+ users off Netlify.",
     technologies: ["AWS CDK", "AWS Fargate", "Application Load Balancer", "GitHub Actions", "OpenID Connect"],
     achievements: [
@@ -33,11 +34,11 @@ export const experiences: Experience[] = [
     company: "Amazon",
     logo: "/AmazonLogo.png",
     location: "Seattle, WA",
-    duration: "May 2026 - Present",
-    description: "Working on the Devices team under Amazon Photos curation, building automated systems that serve millions of customers.",
+    duration: "May 2026 - August 2026",
+    description: "Built a pipeline at Amazon Photos that turns photos of loved ones into birthday and Valentine’s Day videos, deployed for internal testing.",
     technologies: ["Java", "AWS Lambda", "Amazon S3", "AWS CDK", "DynamoDB"],
     achievements: [
-      "Designed and implemented an automated greeting card generation system serving 20%+ of Amazon Photos customers who have labeled loved ones, replacing a manual process with a scalable, rules-based pipeline",
+      "Designed and implemented an automated greeting generation system, replacing a manual process with a rules-based pipeline",
       "Built automated customer eligibility identification using face clusters, relationship labels, and household classification to determine greeting card recipients across 8+ occasion types (birthdays, holidays, anniversaries)"
     ],
     type: "internship"
@@ -52,7 +53,7 @@ export const experiences: Experience[] = [
     description: "Supported real-time security operations for the UT Austin network.",
     technologies: ["Linux CLI", "Python", "Bash", "Network Protocols", "Splunk"],
     achievements: [
-      "Reduced incident triage time by 90% by automating log parsing scripts",
+      "Automated log parsing scripts to speed up incident triage",
       "Identified and escalated critical threats through Splunk searches and forensic analysis"
     ],
     type: "internship"
@@ -65,11 +66,12 @@ export const experiences: Experience[] = [
     logo: "/utsa.png",
     location: "San Antonio, TX",
     duration: "January 2024 - August 2024",
-    description: "Conducted reinforcement learning research to optimize autonomous agent navigation using MuJoCo physics environments and custom AI algorithms.",
-    technologies: ["Python", "MuJoCo", "Matplotlib", "Numpy", "Tensorboard/Tensorflow"],
+    description: "Ran the Half-Cheetah experiments for an event-triggered reinforcement learning method that learns when a controller should send a new command, cutting communication on resource-constrained systems.",
+    technologies: ["Python", "PyTorch", "Stable-Baselines3", "MuJoCo", "pandas", "Matplotlib", "TensorBoard"],
     achievements: [
-      "Trained models across 4 different environments while running 50+ parallel experiments daily, leveraging Python, NumPy, and Matplotlib for data analysis.",
-      "Collaborated with a team of 3 researchers to develop 5 novel algorithms in dynamic traffic simulations"
+      "Benchmarked event-triggered PPO (ATPPO) against standard PPO on MuJoCo Half-Cheetah using a modified Stable-Baselines3.",
+      "Ran 90+ training configurations from Bash, grid-searching learning rate, rollout length, minibatch size, and clip range around RL Zoo–tuned defaults.",
+      "Produced the Half-Cheetah reward and communication figures for an ACC 2025 paper: ATPPO stayed within ~10% of PPO's reward while skipping ~20% of control updates."
     ],
     type: "internship"
   },

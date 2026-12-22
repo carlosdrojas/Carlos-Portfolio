@@ -128,8 +128,8 @@ export default function LabBench() {
 
       <header className={`${card} absolute left-4 top-[calc(16px+env(safe-area-inset-top,0px))] max-w-[calc(100%-32px)] px-4 py-3 ${active ? 'max-sm:hidden' : ''}`}>
         <h1 className="font-pixel text-xl sm:text-2xl leading-none">Carlos Rojas</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-[#5B6270]">ECE at UT Austin. SDE intern at Amazon.</p>
-        <Link href="/classic" className="mt-1.5 inline-block text-xs sm:text-sm font-semibold text-[#2F6470] underline underline-offset-4">
+        <p className="mt-1.5 text-xs sm:text-sm text-[#5B6270]">ECE at UT Austin. Previously Amazon and Debatable.</p>
+        <Link href="/" className="mt-1.5 inline-block text-xs sm:text-sm font-semibold text-[#2F6470] underline underline-offset-4">
           View the classic site
         </Link>
       </header>
@@ -165,7 +165,7 @@ export default function LabBench() {
               onMouseEnter={() => setHovered(id)}
               onMouseLeave={() => setHovered(null)}
               aria-current={active === id}
-              className={`flex flex-col items-start gap-0.5 whitespace-nowrap px-2.5 sm:px-3 py-2 text-left hover:bg-[#EDE9E0] ${active === id ? 'bg-[#1D2127] text-[#F7F5F0] hover:bg-[#1D2127]' : ''}`}
+              className={`flex flex-col items-start gap-0.5 whitespace-nowrap px-2.5 sm:px-3 py-2 text-left ${active === id ? 'bg-[#1D2127] text-[#F7F5F0]' : 'hover:bg-[#EDE9E0]'}`}
             >
               <b className="font-pixel text-sm">{SPOTS[id].name}</b>
               <span className={`text-xs ${active === id ? 'text-[#C9CED6]' : 'text-[#5B6270]'}`}>{SPOTS[id].role}</span>

@@ -1,0 +1,7 @@
+## Separating control and time
+
+The controller decides when the count should run and which direction it should take. The datapath holds the count while the display logic cycles through digits.
+
+<Diagram nodes={[["Buttons", "Start and mode inputs", "Control"], ["Verilog datapath", "Count up or down", "Digits"], ["Basys3 display", "Multiplex the seven segments"]]} caption="Functional overview." />
+
+I used ModelSim for simulation and tested the design on the Basys3 board.

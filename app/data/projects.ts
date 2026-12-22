@@ -1,8 +1,10 @@
 export interface Project {
   id: number;
+  slug: string;
+  report?: boolean;
   title: string;
   description: string;
-  image: string;
+  image?: string;
   tags: string[];
   githubUrl?: string;
   liveUrl?: string;
@@ -12,10 +14,10 @@ export interface Project {
   note?: string;
   // Filters on the classic page's work section.
   categories: ProjectCategory[];
-  // Shown in the classic page's bento grid and hero strip.
-  featured?: boolean;
+  // Projects with a long-form Classic writeup.
+  writeupOrder?: number;
   // One-line version of the description for compact cards.
-  summary?: string;
+  summary: string;
   // Small context line above the title, e.g. the event or course.
   kicker?: string;
 }
@@ -25,10 +27,11 @@ export type ProjectCategory = 'systems' | 'hardware' | 'ml' | 'apps';
 export const projects: Project[] = [
   {
     id: 11,
+    slug: "arca",
+    report: true,
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
     kicker: "Base Power × AITX Hackathon · Team of 3",
     categories: ['systems', 'ml'],
-    featured: true,
     title: "ARCA",
     description: "Automatic root-cause response for a home-battery fleet, built in 48 hours by a team of three at the Base Power × AITX Talent Hackathon. I built the response engine: a deterministic policy gate in front of a Claude planner (with a playbook fallback), a verifier that re-reads each device after a fix, technician scheduling, and a simulated inverter fleet that refuses unsafe actions on its own. Graded against a hidden answer key, it matched 40 of 47 faulted units with zero wrong hardware pulls. It runs on a synthetic telemetry pack, not real Base data.",
     image: "/arca.jpg",
@@ -39,9 +42,10 @@ export const projects: Project[] = [
   },
   {
     id: 12,
-    summary: "Model checker for battery firmware: 1.29M states in about 36 s, with 3D replay.",
+    slug: "fleetflight",
+    report: true,
+    summary: "Model checker for battery firmware: 1.29M states in about 38 s, with 3D replay.",
     categories: ['systems', 'apps'],
-    featured: true,
     title: "FleetFlight",
     description: "Pre-release verification for distributed battery firmware. A bounded model checker explores every allowed ordering of faults and messages across a BMS, hub, and inverter, returns the shortest failing sequence for each violated safety invariant, replays it deterministically, and generates a pytest regression. A full check covers 1.29 million states in about 36 seconds. Includes a CLI, a React dashboard, a CI gate, and a three.js 3D replay of each counterexample.",
     image: "/fleetflight.jpg",
@@ -52,9 +56,9 @@ export const projects: Project[] = [
   },
   {
     id: 16,
+    slug: "fantasy-gm",
     summary: "Lineup optimizer, trade finder, and playoff odds from 5,000 simulated seasons.",
     categories: ['apps', 'ml'],
-    featured: true,
     title: "Fantasy GM",
     description: "A general manager for ESPN fantasy football leagues. It syncs leagues through ESPN's API into a history store behind FastAPI, and a Next.js dashboard shows power rankings with all-play records and luck, an exact lineup optimizer (solved as an assignment problem, so FLEX slots fill correctly), waiver pickups, a trade finder that searches every 1-for-1 to 2-for-2 deal, and playoff odds from 5,000 simulated seasons that re-run for any trade you're weighing. Includes multi-user sign-in, encrypted ESPN cookies, and a Claude assistant with read-only tools. It never changes your team.",
     image: "/fantasy-gm.jpg",
@@ -65,9 +69,9 @@ export const projects: Project[] = [
   },
   {
     id: 1,
+    slug: "formcoach",
     summary: "Jump-form analysis with MediaPipe Pose, entirely in the browser.",
     categories: ['ml', 'apps'],
-    featured: true,
     title: "FormCoach",
     description: "A real-time AI-powered vertical jump form analyzer that runs entirely in the browser. Uses MediaPipe Pose estimation to detect body landmarks, automatically segment jump phases via a state machine, compute biomechanical metrics (knee/hip angles, trunk lean, valgus deviation, arm swing timing, jump height), and deliver personalized coaching feedback with actionable drills. Supports standing and approach vertical jumps, includes skeleton-overlay replay with phase markers, and persists rep history locally — all client-side with zero data leaving your device.",
     image: "/FormCoach.png",
@@ -76,9 +80,9 @@ export const projects: Project[] = [
   },
   {
     id: 2,
+    slug: "yash-shell",
     summary: "Unix shell in C: pipes, redirection, job control.",
     categories: ['systems'],
-    featured: true,
     title: "Yash Shell",
     description: "A custom Unix shell built from scratch in C, featuring process creation with fork/exec, piping, I/O redirection, background process execution, and full job control with fg/bg and signal handling.",
     image: "/placeholder-project-1.png",
@@ -87,10 +91,10 @@ export const projects: Project[] = [
   },
   {
     id: 13,
-    summary: "Synchronous buck converter on a custom 2-layer PCB, 20 V in to about 5 V out. Laid out in KiCad, assembled, and brought up on the scope.",
+    slug: "buck-converter",
+    summary: "A custom two-layer board that steps 20 V down to about 5 V.",
     kicker: "ECE 302 · Team of 2",
     categories: ['hardware'],
-    featured: true,
     title: "Buck Converter",
     description: "A synchronous buck converter on a custom 2-layer PCB, designed for 20 V in to about 5 V out: a TPS2832 synchronous gate driver, two power MOSFETs, a 100 µH inductor, and a 0.5 Ω sense resistor feeding an op-amp current-sense amplifier, with 16 test points for probing. We laid out the board in KiCad, ordered it from JLCPCB, assembled it, and brought it up in stages, confirming complementary gate drive at 50 kHz on the scope.",
     image: "/buck-converter.jpg",
@@ -99,6 +103,9 @@ export const projects: Project[] = [
   },
   {
     id: 17,
+    slug: "you-tee",
+    report: true,
+    writeupOrder: 3,
     summary: "UT Austin schedule planner: every conflict-free combination of sections, from 11,473 real Spring 2027 sections.",
     categories: ['apps', 'systems'],
     title: "You Tee Course Planner",
@@ -110,6 +117,8 @@ export const projects: Project[] = [
   },
   {
     id: 10,
+    slug: "pathsong",
+    summary: "Navigation by directional sound, tested across 11 audio conditions.",
     categories: ['ml'],
     title: "PathSong",
     description: "A first-person navigation simulator for visually impaired users that guides an agent through a room using only directional audio cues — a sub-bass bearing tone that pans left/right to indicate heading, and a proximity chirp that speeds up as the target approaches. Supports a full 24-trial participant study logging per-frame telemetry at ~60 Hz, testing 11 audio conditions across 1D and 8×8 m 2D environments. Extended with AI2-THOR 3D navigation and live YOLOv8 object detection. (ECE 460J — Spring 2026)",
@@ -119,6 +128,8 @@ export const projects: Project[] = [
   },
   {
     id: 14,
+    slug: "alarm-clock",
+    summary: "An MSPM0 alarm clock that you can silence with a wave.",
     categories: ['hardware'],
     title: "Embedded Alarm Clock",
     description: "A stand-alone alarm clock on a TI MSPM0G3507: an ST7735R LCD with analog and digital faces, a 20-key matrix keypad, a MOSFET-driven beep speaker, a DAC-to-amplifier path that plays song clips from flash, a thermistor temperature readout, and an IR sensor that silences the alarm with a wave. A 2 kHz timer interrupt handles timekeeping, keypad scanning, and the speaker, while all LCD work stays in the main loop. Measured 0.95 mV RMS noise on the 3.3 V rail and 22 ms LCD update latency, and added a gate resistor, diode, and capacitor to remove a ~4.4 V turn-off spike at the speaker driver.",
@@ -128,6 +139,8 @@ export const projects: Project[] = [
   },
   {
     id: 5,
+    slug: "space-invaders",
+    summary: "A custom PCB arcade game built in C and assembly.",
     categories: ['hardware'],
     title: "Space Invaders Clone",
     description: "A fully playable Space Invaders game implemented in C and Assembly on the MSPM0 microcontroller, featuring a custom PCB and state-driven game logic.",
@@ -138,6 +151,8 @@ export const projects: Project[] = [
   },
   {
     id: 15,
+    slug: "pintos",
+    summary: "System calls, process synchronization and file descriptors on x86.",
     categories: ['systems'],
     title: "PintOS Kernel",
     description: "User-program support for the PintOS teaching kernel on 32-bit x86: system calls with user-memory validation, argument passing on the user stack, semaphore-based parent/child process synchronization, and per-process file descriptor tables behind a global filesystem lock.",
@@ -147,6 +162,8 @@ export const projects: Project[] = [
   },
   {
     id: 3,
+    slug: "metadata-editor",
+    summary: "Batch music tagging with OCR, cover art and audio conversion.",
     categories: ['apps'],
     title: "MetadataEditor",
     description: "An Electron desktop app for batch-applying metadata to music files. Converts MP3, WAV, and FLAC to M4A, embeds cover art, and auto-numbers tracks via OCR or text input with fuzzy filename matching.",
@@ -156,6 +173,8 @@ export const projects: Project[] = [
   },
   {
     id: 4,
+    slug: "algorithm-visualizer",
+    summary: "Compare breadth-first and depth-first pathfinding on a grid.",
     categories: ['apps'],
     title: "Algorithm Visualizer",
     description: "An interactive pathfinding visualizer built with Next.js and React, showcasing BFS and DFS algorithms in real time on a dynamic grid.",
@@ -166,9 +185,11 @@ export const projects: Project[] = [
   },
   {
     id: 6,
+    slug: "portfolio",
+    summary: "My interactive 3D electronics bench and Classic portfolio.",
     categories: ['apps'],
     title: "Portfolio Website",
-    description: "A modern, animated portfolio built with Next.js, Tailwind CSS, and Framer Motion to highlight projects and skills with smooth UI/UX.",
+    description: "I built two views of my portfolio. A 3D electronics bench lets visitors explore the projects, and a searchable Classic page links directly to each writeup.",
     image: "/Port.jpg",
     tags: ["Next.js", "Framer Motion", "Tailwind CSS", "TypeScript"],
     githubUrl: "https://github.com/carlosdrojas/Carlos-Portfolio",
@@ -176,6 +197,8 @@ export const projects: Project[] = [
   },
   {
     id: 7,
+    slug: "traffic-light",
+    summary: "An embedded state machine for a traffic intersection.",
     categories: ['hardware'],
     title: "Traffic Light FSM",
     description: "A real-time traffic light controller implemented as a finite state machine on an embedded system, demonstrating low-level programming and timing control.",
@@ -186,6 +209,8 @@ export const projects: Project[] = [
   },
   {
     id: 8,
+    slug: "rowdy-park",
+    summary: "A Pygame adventure built in 48 hours.",
     categories: ['apps'],
     title: "Rowdy Park",
     description: "A 48-hour hackathon action-adventure RPG where players explore a dynamic map and battle enemies, built with Python and Pygame.",
@@ -196,6 +221,8 @@ export const projects: Project[] = [
   },
   {
     id: 9,
+    slug: "cyclone",
+    summary: "A Java command-line tool for searching cyclone records.",
     categories: ['apps'],
     title: "Cyclone Database",
     description: "A lightweight Java command-line database system utilizing arrays and custom data structures to store, retrieve, and manage cyclone records efficiently.",
@@ -203,5 +230,113 @@ export const projects: Project[] = [
     tags: ["Java"],
     // githubUrl: "https://github.com/username/recipe-finder",
     // liveUrl: "https://recipe-finder-demo.vercel.app"
+  },
+  {
+    id: 18,
+    slug: "ping-pong-machine",
+    report: true,
+    title: "Ping-pong practice machine",
+    categories: ["hardware"],
+    tags: ["MSPM0", "UART", "KiCad", "C"],
+    summary: "A tabletop launcher tracks the player, aims for the other side and counts returns.",
+    description: "Two custom boards coordinate a 30-second drill over UART. The launcher feeds a ball every 2.5 seconds. A second board reads infrared sensors, tracks time and drives the display. I designed the first PCB revision, soldered both boards and led bring-up. My firmware work covered the round controls, display and board link.",
+    note: "Team of four · ECE 445L. Teammates handled the launcher mechanics, aiming, player sensing, feeding and scoring.",
+    writeupOrder: 1,
+    image: "/ink/traces.webp",
+  },
+  {
+    id: 19,
+    slug: "fleetbus",
+    report: true,
+    title: "FleetBus",
+    categories: ["systems", "hardware"],
+    tags: ["C++17", "FreeRTOS", "CAN", "MSPM0"],
+    summary: "Two controllers share a CAN bus. One entered limp-home mode 519.6 ms after the other went silent.",
+    description: "I built a battery monitor and a body controller using two TI LaunchPads. The monitor samples simulated pack voltage and temperature. The body controller drives lights, a servo and a display. I tested heartbeat loss, recovery and bus faults on the bench with an Analog Discovery 2.",
+    note: "Solo · 500 kbit/s diode bus on the bench.",
+    githubUrl: "https://github.com/carlosdrojas/fleetbus",
+    writeupOrder: 2,
+    image: "/ink/fleetbus.svg",
+  },
+  {
+    id: 25,
+    slug: "debatable",
+    title: "Debatable 2.0",
+    categories: ["apps", "systems"],
+    tags: ["AWS CDK", "Fargate", "GitHub Actions"],
+    summary: "Moving a live debate platform from Netlify to AWS.",
+    description: "I built the deployment infrastructure and migration workflow. Monthly hosting costs fell from $340 to $120, and deployment time went from 12 minutes to 4.",
+    note: "Team project · Platform engineering",
+  },
+  {
+    id: 22,
+    slug: "ready-set-go",
+    title: "Ready Set Go",
+    categories: ["apps"],
+    tags: ["Apps Script", "Google Sheets", "GitHub Pages"],
+    summary: "Live scoring for ALPFA’s speed-interview event at UT Austin.",
+    description: "I built the scoring site so professionals could award boosts from their phones. A Google Apps Script endpoint collected the scores in a sheet, and the committee could follow the leaderboard during the event.",
+    note: "Solo build · Used at the October 2026 event",
+  },
+  {
+    id: 24,
+    slug: "signal-generator",
+    title: "Signal generator PCB",
+    categories: ["hardware"],
+    tags: ["KiCad", "SPI", "DAC"],
+    summary: "Design only. A battery-powered signal generator laid out for fabrication.",
+    description: "I laid out a signal generator around an SPI DAC and an op-amp buffer, with a small display, buttons, a potentiometer and test points for a logic analyzer. The design includes power and heartbeat indicators.",
+    note: "Design only · Fabrication files prepared. No hardware measurements.",
+  },
+  {
+    id: 21,
+    slug: "guitar-controller",
+    title: "Guitar controller",
+    categories: ["hardware"],
+    tags: ["Raspberry Pi Pico", "C", "USB HID"],
+    summary: "A custom rhythm-game controller with a printed body and fretboard PCB.",
+    description: "I paired mechanical switches with a Raspberry Pi Pico. The firmware scans the switches and exposes the controller as a USB input device with remappable controls.",
+    note: "Solo · Personal build",
+  },
+  {
+    id: 20,
+    slug: "fpga-stopwatch",
+    title: "FPGA stopwatch",
+    categories: ["hardware"],
+    tags: ["Verilog", "Basys3", "ModelSim"],
+    summary: "A programmable stopwatch and countdown timer on an FPGA.",
+    description: "Separate controller and datapath logic implement the two timing modes. Push buttons control the timer and the design multiplexes the seven-segment display. The design was simulated in ModelSim and tested on the board.",
+    note: "Digital logic coursework",
+  },
+  {
+    id: 23,
+    slug: "ece-319k",
+    title: "ECE 319K lab series",
+    categories: ["hardware", "systems"],
+    tags: ["ARM", "Assembly", "C", "MSPM0"],
+    summary: "Nine labs from register-level assembly to interrupt-driven firmware.",
+    description: "The series covered software PWM, a timestamped debug log, a resistor DAC, sound synthesis, a calibrated ADC position meter and a UART link with a software FIFO. The traffic controller and final arcade project have their own entries.",
+    note: "Labs 1–3 individual · Labs 4–9 in pairs",
+  },
+  {
+    id: 26,
+    slug: "order-book",
+    title: "Limit order book",
+    categories: ["systems"],
+    tags: ["C++23", "Market data"],
+    summary: "Archived. A price-time matching engine with interchangeable book implementations.",
+    description: "The project explores different ways to represent price levels and orders in memory. It includes a market-data parser and a synthetic order generator.",
+    note: "Paused · Archived project",
+    githubUrl: "https://github.com/carlosdrojas/lob-engine",
+  },
+  {
+    id: 27,
+    slug: "omnistudy",
+    title: "OmniStudy",
+    categories: ["apps", "ml"],
+    tags: ["TypeScript", "FastAPI", "Redis"],
+    summary: "A prototype for turning uploaded documents into study materials.",
+    description: "The proposed workflow separates document ingestion from background work on summaries, flashcards and audio. The end-to-end flow has not been verified.",
+    note: "Prototype · Unverified",
   },
 ];

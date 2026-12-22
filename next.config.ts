@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // The lab bench used to live at /lab before it became the homepage.
+  // Some clients still cache the old permanent /lab → / redirect. Link directly to /room.
   async redirects() {
-    return [{ source: '/lab', destination: '/', permanent: true }];
+    return [{ source: '/lab', destination: '/room', permanent: false }];
   },
   // NFC business card: static page in public/card.html, served at /card
   async rewrites() {

@@ -1,0 +1,7 @@
+## Timing an intersection
+
+The state gives the current lights and the time to hold them. The next state depends on the inputs when that interval ends.
+
+<Diagram nodes={[["Inputs", "Read the current conditions", "State"], ["Transition logic", "Choose the next timed phase", "Output"], ["Signals", "Drive the lights for that phase"]]} caption="Functional overview." />
+
+A useful review is to trace a full cycle with competing requests and check that conflicting directions never receive green together.

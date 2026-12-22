@@ -1,0 +1,9 @@
+## How a change reaches production
+
+When I moved the app, the deployment needed a way to tell whether the expected revision had actually started. I added a version check after the migration and rollout. The pipeline also runs 21 infrastructure tests on pull requests.
+
+<Diagram nodes={[["GitHub Actions", "Test infrastructure changes", "OIDC"], ["AWS deployment", "Run migrations and update Fargate", "Check"], ["Version endpoint", "Confirm the running revision"]]} caption="Functional overview." />
+
+## Results
+
+<Results columns={["Measure","Before","After"]} rows={[["Hosting per month","$340","$120"],["Deployment time","12 minutes","4 minutes"]]} caption="Observed during the migration of a platform with over 5,000 users. The diagram omits internal network details." />

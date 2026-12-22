@@ -10,7 +10,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
         <button type="button" onClick={reset} className="underline underline-offset-4">
           Try again
         </button>
-        <Link href="/classic" className="underline underline-offset-4">
+        <Link href="/" className="underline underline-offset-4">
           View the classic site
         </Link>
       </div>
