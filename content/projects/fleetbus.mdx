@@ -1,60 +1,110 @@
-## What I tested
+## Summary
 
-If a battery monitor stopped talking, how long would the other controller keep acting on stale data? I built both nodes and measured the delay on the bench. **The controller entered limp-home mode in 519.6 ms.** The recovery delay was 1010.3 ms on one run and 1009.7 ms on another.
-
-I used two TI LP-MSPM0G3507 boards running FreeRTOS. A potentiometer stood in for pack voltage. The thermistor, CAN controllers, servo and display were physical hardware. I used a short, single-wire diode bus, so these measurements don’t establish behavior on a differential CAN network in a vehicle.
+<Facts items={[
+  ["Question","If the battery monitor goes silent, how long does the other controller keep trusting old data?"],
+  ["Under test","Two TI LP-MSPM0G3507 boards running FreeRTOS and my C++17 firmware"],
+  ["Instrument","Analog Discovery 2, 500 kS/s record mode and up to 100 MS/s captures"],
+  ["Result","Limp home in 519.6 ms. The allowed window was 500 to 520 ms."],
+  ["Test status","6 passed, 1 behaved differently than I predicted, 1 electrical issue still open"],
+  ["Scope","Short single-wire diode bus on a bench. These results don’t cover a differential CAN network in a vehicle."]
+]} />
 
 ## Architecture
 
-<Diagram nodes={[
-  ["Battery node","ADC inputs and fault state machine","CAN"],
-  ["Body node","Peer timer and limp-home logic","I/O"],
-  ["Outputs","Servo, fault LED and SPI display"]
-]} caption="Battery-to-body control path. The nodes exchange heartbeats every 100 ms at 500 kbit/s. The display runs in a separate task." />
+<Graph name="fleetbus-system" />
 
-Every 100 ms the battery sends heartbeat 0x101 and pack status 0x200. The body sends heartbeat 0x102 and status 0x201 back. I used the body's fault indicator as the measurement point because a once-per-second console print could hide the entire delay.
+<Results columns={["Message","Sent by","Rate","Carries"]} rows={[
+  ["0x101, 0x102 heartbeat","Each node","10 Hz","Node, firmware version, uptime, state"],
+  ["0x200 battery status","Battery","10 Hz","Voltage, current, temperature, charge"],
+  ["0x201 body status","Body","10 Hz","Lights, servo angle, limp-home flag"],
+  ["0x300 fault event","Battery","On fault, then 1 Hz","Fault code, severity"]
+]} caption="Lower IDs win when two nodes talk at once, so heartbeats go first. Each node has its own heartbeat ID, because a shared one would let both win and then collide." />
 
-## Loss and recovery
+<Graph name="fleetbus-states" />
 
-**Bench test · November 25, 2026.** I used an Analog Discovery 2 in record mode at 500 kS/s per channel.
+## Wiring
 
-1. Bring both nodes to NORMAL. Connect channel 1 to battery TX (PA12), channel 2 to the body fault test point (PB13, J4.35), and use a common ground.
-2. Capture 20 seconds. Hold battery reset for about 6.5 seconds, release it and wait for NORMAL.
-3. Measure from the end of the last battery transmission to the rising edge on PB13. For recovery, use the start of the first returning transmission and the falling edge.
+<Photo src="/ink/fleetbus/schematic.webp" alt="KiCad schematic of two LaunchPads joined by a diode CAN bus, with a potentiometer, thermistor, display and servo" caption="Bench schematic. I built it with 1N4007 diodes in place of the BAT54s shown, and added 1 kΩ in series with each receive pin." />
 
-<Results columns={["Event","Expected window","Measured"]} rows={[
-  ["Loss of peer","500 to 520 ms","519.6 ms"],
-  ["Recovery, run 1","1000 to 1020 ms","1010.3 ms"],
-  ["Recovery, run 2","1000 to 1020 ms","1009.7 ms"]
-]} caption="All three observations fell inside the timing windows. The windows include polling delay. Only one loss interval is recorded here." />
+## Test procedure
 
-## Servo timing
+**Heartbeat loss and recovery.** November 25, 2026.
 
-The SG90 barely moved. On PB4 I found pulses from 7.90 to 15.80 ms, about eight times the intended widths. The clock calculation in the timer setup assumed 80 MHz divided by 8 and then 80 gave 1 MHz. It actually gave 125 kHz.
+1. Bring both nodes to NORMAL.
+2. Put channel 1 on the battery’s transmit pin (PA12) and channel 2 on the body’s fault test point (PB13). Share a ground.
+3. Record 20 seconds at 500 kS/s. Hold the battery’s reset for about 6.5 seconds, then let go.
+4. For loss, measure from the end of the last battery frame to PB13 rising.
+5. For recovery, measure from the start of the first new frame to PB13 falling.
 
-<Results columns={["Timer setup","Period","Observation"]} rows={[
- ["Prescaler 79","158.12 ms","Timer ran too slowly"],
- ["Prescaler 9","19.768 ms","Clock still 1.2% fast"],
- ["Crystal reference","20.0004 to 20.0009 ms","Target 20 ms"]
-]} caption="Board B, PB4. I measured the period at 200 kS/s. The final pulse widths were 0.999, 1.499 and 1.750 ms." />
+I measured at the fault pin because the console only prints once per second, which could hide the whole delay.
 
-Changing the prescaler fixed the large error. The residual error led me to the PLL reference. I switched from the internal oscillator to the 40 MHz crystal and measured again. These are measurements of the command signal. I didn’t measure shaft angle, torque or backlash.
+<Sequence name="fleetbus-loss" />
 
-## CAN capture
+## Results
+
+<Results columns={["Test","Expected","Measured","Result"]} rows={[
+  ["Battery goes silent","500 to 520 ms","519.6 ms","Pass"],
+  ["Battery returns, 2 runs","1000 to 1020 ms","1010.3 and 1009.7 ms","Pass"],
+  ["Fault message to action","Under 10 ms","8.4 to 8.9 ms","Pass"],
+  ["Heartbeat period while the display redraws","99 to 101 ms","100.000 to 100.004 ms","Pass"],
+  ["Bit time","2000 ns","2000.1 ns","Pass"],
+  ["10-minute run, both nodes","No new errors","0 new errors","Pass"],
+  ["Bus held low for 6.6 s","Node leaves the bus","Stayed on, recovered","Differs"],
+  ["Bus voltage after release","3.3 V","Peaks of 4.0 to 4.3 V","Open"]
+]} caption="Loss and fault-message times are single events. The windows include the 10 ms polling delay." />
+
+The held-low test didn’t do what I expected. My reading is that a bus stuck low never looks idle, so neither node starts a frame, and the error count that would disconnect it never climbs.
 
 <Capture />
 
-I fit the TX edges across about 70 bits of one frame. The fitted bit time was **2000.1 ns**, or 499.97 kbit/s. This plot shows the transmitter pin. Probing the shared wire gave a different result.
+I fit the edges across about 70 bits of one frame to get the bit time. This plot shows the transmit pin, not the shared wire.
 
-## What stayed open
+## Root causes
 
-The bus peaked at 4.0 to 4.3 V on release. A 100 Ω series resistor on node A cut its ringing peak from 4.22 V to 3.85 V. A plateau near 3.8 V still lasted about 5 µs. I didn’t establish its cause.
+<Finding
+  title="Servo pulses eight times too long"
+  symptom="The servo barely moved."
+  measured="Pulses of 7.90 to 15.80 ms every 158 ms. They should have been 1 to 2 ms every 20 ms."
+  cause="80 MHz divided by 8 and then by 80 is 125 kHz. My comment said 1 MHz."
+  fix="Changed the prescaler from 79 to 9."
+  verified="The period dropped to 19.768 ms, which was still 1.2% off. That led to the next one."
+/>
+<Finding
+  title="Clock running 1.2% fast"
+  symptom="Servo timing was still short after the prescaler fix."
+  measured="19.768 ms instead of 20 ms. CAN timing was correct at the same moment."
+  cause="The main clock came from the chip’s internal oscillator. CAN used the crystal."
+  fix="Moved the main clock to the 40 MHz crystal."
+  verified="20.0004 to 20.0009 ms."
+/>
+<Finding
+  title="Crash that depended on where code landed"
+  symptom="Some builds hung at startup. Adding a print statement could cause it."
+  measured="The debugger showed a hard fault inside TI’s clock setup, with an instruction sitting in a register that should have held an address."
+  cause="It happened only when that function started on an 8-byte flash line, right as it changed the instruction cache setting. That’s my reading of the registers. TI hasn’t confirmed it."
+  fix="Set the cache register before calling the function, then restore it."
+  verified="Both builds that had crashed then ran."
+/>
+<Finding
+  title="One board silent after moving its power"
+  symptom="Board B received nothing once Board A ran from a USB charger."
+  measured="Board A’s transmit pin switched cleanly, but the bus never went low."
+  cause="The breadboard’s ground rail is split in the middle. The laptop’s USB ports had been joining the two grounds."
+  fix="A jumper across the gap."
+  verified="Frames arrived immediately, and the 10-minute run had no new errors."
+/>
 
-In a separate ten-minute run both nodes stayed in NORMAL with no new CAN errors. That run checked communication continuity. It did not clear the electrical issue.
+I logged seven hardware bugs in total. The rest are in the [measurement log](https://github.com/carlosdrojas/fleetbus/blob/main/docs/measured.md).
+
+## What’s still open
+
+The bus overshoots after each release. A 100 Ω resistor cut one node’s peak from 4.22 V to 3.85 V, so part of it is a fast edge on a long wire. A plateau near 3.8 V lasted about 5 µs either way. It looks like slow diode turn-off, and I haven’t proven that. Trying a faster diode is the next test.
+
+I also didn’t measure the servo’s angle, torque or backlash. Those timings are for the command signal only.
 
 ## Bench files
 
 - [KiCad bench schematic (PDF)](/ink/fleetbus/bench.pdf)
 - [Raw transmitter capture (CSV)](/ink/fleetbus/can-tx.csv) and [ADC sweep (CSV)](/ink/fleetbus/adc.csv)
-- [Dated measurements and hardware bug log](https://github.com/carlosdrojas/fleetbus/blob/main/docs/measured.md)
+- [Every dated measurement and bug](https://github.com/carlosdrojas/fleetbus/blob/main/docs/measured.md)
 - [Bench procedure](https://github.com/carlosdrojas/fleetbus/blob/main/docs/mspm0-bench-steps.md) and [console captures](https://github.com/carlosdrojas/fleetbus/tree/main/docs/captures)

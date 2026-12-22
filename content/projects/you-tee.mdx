@@ -1,28 +1,43 @@
-## Fitting classes around lunch
+## Summary
 
-Picking courses was easy. Finding sections that fit around work, lunch and each other took longer. I built an extension, catalog and schedule solver so students could search 11,473 sections across 5,182 courses in UT’s Spring 2027 catalog.
+<Facts items={[
+  ["Problem","Finding sections that fit around work, lunch and each other"],
+  ["Data","11,473 sections across 5,182 courses, UT Spring 2027"],
+  ["Method","Backtracking search over real course sections"],
+  ["Stack","Next.js, TypeScript, Postgres and a Chrome extension"],
+  ["Status","Live. Built solo, and not affiliated with UT."]
+]} />
 
 ## Architecture
 
-<Diagram nodes={[
- ["Chrome extension","Read sections in a signed-in UT session","Sync"],
- ["Postgres","Store the shared course catalog","Query"],
- ["Web planner","TypeScript solver, comparisons and calendar export"]
-]} caption="UT credentials and cookies stay in the importing browser. Other students can use the planner without installing the extension." />
+<Graph name="youtee-flow" />
+
+The extension reads UT’s course pages inside a signed-in browser, one request every 1.5 seconds, and stops if it gets redirected to a login page. An import only removes old sections if the whole crawl finishes.
 
 <Photo src="/course-planner.jpg" alt="Course search results and a weekly schedule in You Tee" caption="A search with 35 valid schedules. Students can compare alternatives before saving one." />
 
-## Search order
+## How the search works
 
-Say one course has two sections and another has twenty. My solver starts with the two-section course. When a meeting overlaps an existing class or a blocked time, it skips all schedules that would include that combination.
+1. Drop every section that breaks a filter or a blocked time.
+2. Start with the course that has the fewest sections left.
+3. Add one section. If it overlaps anything already placed, skip every schedule that would include that pair.
+4. Repeat for the next course, and keep the best results by the chosen sort.
+
+Starting with the smallest course cuts the most work early. The search also has a hard cap on steps, and results are marked when the count is a minimum rather than a total.
 
 ## Edge cases
 
-<Results columns={["Input","Expected solver behavior"]} rows={[
- ["Same time on different days","Keep both meetings"],
- ["Lecture fits but lab conflicts","Reject the entire section"],
- ["Back-to-back classes","Allow at zero gap, reject if a break is required"],
- ["Online or TBA meeting","Do not invent a time conflict"]
-]} caption="Examples covered by the solver’s unit tests. A missing meeting time still needs a student’s review." />
+<Results columns={["Input","What the search does"]} rows={[
+ ["Same time on different days","Keeps both"],
+ ["Lecture fits, but its lab conflicts","Rejects the whole section"],
+ ["Back-to-back classes","Allows them, unless you ask for a break"],
+ ["Online or time not set","Never invents a conflict"]
+]} caption="Each has a unit test. A missing time still needs a student’s review." />
 
-I kept the solver independent of the browser so I could test these cases with small schedules. For example, a Tuesday lecture and Thursday lab belong to one registration. If the lab overlaps a second course, keeping just the lecture would show a schedule nobody could actually register for. The planner also flags tight walks between buildings and exports calendars with UT holidays accounted for.
+A Tuesday lecture and its Thursday lab are one registration. If the search kept the lecture and ignored the lab, it would show a schedule nobody could sign up for.
+
+## Protecting users
+
+- The extension never asks for access to cookies, and it sends only course data.
+- Searching, saving and importing are rate limited per user, or per address when signed out.
+- Share links show no name or email, and the owner can revoke them.

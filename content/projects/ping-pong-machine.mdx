@@ -1,47 +1,103 @@
-## What I built
+## Summary
 
-For our embedded systems lab competition, three classmates and I built a machine you could practice against by yourself. I designed the first PCB revision, soldered both boards and led bring-up. I was responsible for power, round control, the LCD, buttons and the UART link.
+<Facts items={[
+  ["What it does","Launches a ball every 2.5 s for 30 s, aims away from the player and counts returns"],
+  ["Hardware","Two custom 150 × 100 mm boards, each with a bare MSPM0G3507 microcontroller"],
+  ["Result","Full rounds from Start to final score. Fourth of 20 teams."],
+  ["Bring-up","Three root causes found: crystal startup, open solder joints, shorted power rail"],
+  ["Firmware tests","254 checks on a PC, 0 failures"],
+  ["My part","Primary PCB designer. I soldered both boards, led bring-up, and owned power, round control, the LCD, buttons and the link between boards."]
+]} />
 
-We ran a full **30-second round** with both boards, from the Start button to the last counted return. We placed fourth out of 20 teams.
+## The board
 
-## Two boards, one layout
+<Model name="pingpong" />
 
-<Diagram nodes={[
-  ["Player end","Two Sharp sensors, buttons and LCD","UART"],
-  ["Launcher","Flywheels, feed gate and aim servos","Ball"],
-  ["Return funnel","Three IR beams feed the launcher counter"]
-]} caption="Board B sends the target zone every 100 ms. Board A sends return counts back over the same UART link." />
+One design covers both ends of the table. Each end gets different parts. Open the model and switch between Board A and Board B to see which.
 
-<Photo src="/ink/traces.webp" alt="Copper traces and pads on the shared two-board PCB layout" points={[[52,40,"U1, the MSPM0 controller on both boards."],[15,80,"U3, the servo signal buffer populated on the launcher."],[72,96,"J6, the UART link between the boards."]]} caption="We populated different parts of the same PCB for each end of the table." />
+## Architecture
 
-When the sensors see the player on the left, the launcher aims right. With no clear target, it cycles through a preset pattern. The launcher waits 1.5 seconds for the flywheels to spin up, then feeds a ball every 2.5 seconds. A single return can interrupt several beams, so the counter groups breaks less than 250 ms apart.
+<Graph name="pingpong-system" />
 
-## Dead servos
+When the sensors see the player on the left, the launcher aims right. If both sensors see someone, or neither does, it falls back to a preset pattern. One ball can break several beams, so breaks less than 250 ms apart count as one return.
 
-The serial output showed pulses, but none of the servos moved. I switched to a test that held each line at a known level so I could follow it with a meter.
+<Graph name="pingpong-power" />
 
-1. Hold the three control lines high and read back PA7, PA8 and PA9 on the microcontroller.
-2. Check the corresponding inputs at the SN74AHCT125 buffer. A commanded high should also be present at the buffer.
-3. Compare the two ends of each connection before changing the PWM code.
+## How a round runs
 
-The controller read back a 1 on all three lines. The buffer inputs were only **100 to 140 mV**. Pins 14, 15 and 16 weren’t soldered to their pads. All three channels shared the same assembly fault.
+<Sequence name="pingpong-round" />
 
-## The board that wouldn’t flash
+<Graph name="pingpong-states" />
 
-With power off, I measured less than 5 Ω between 3.3 V and ground on Board B. Board A measured about 1 MΩ. Pins 7 through 9 were bridged under the controller. I replaced the MCU and could flash the board again.
+## Bring-up procedure
 
-We also needed gate drivers for the flywheel motors and had no time to order them. I suggested taking apart a hobby drone from Walmart. The parts inside drove our flywheels.
+Each peripheral has its own small test program, so we could check one thing at a time before running the full game.
 
-## Current measurements
+1. With power off, measure 3.3 V to ground and compare the two boards.
+2. Blink one light at 1 Hz. If the rate is right, the clock is right.
+3. Press each button and count the presses. Ten presses produced 19 raw edges, and the debounce code counted 10.
+4. Draw the round screen on the LCD.
+5. Send packets between the boards, then stop them and check that the link reports a loss.
+6. Hold each servo line at a fixed level and follow it with a meter.
+7. Run the flywheels, then the full launcher.
 
-<Results columns={["Board A operating state","Supply current"]} rows={[
- ["Idle","24 mA"],["Servos holding","53 mA"],["Servos moving","318 mA"],
- ["Flywheels at 25%","234 mA"],["Flywheels at 50%","407 mA"],["Flywheels at 75%","583 mA"],["Flywheels at 100%","774 mA"],
- ["Shooting","769 mA"],["After Stop","23 mA"]
-]} caption="Multimeter readings from our final lab report, December 2026. Board B drew 113 to 114 mA. These readings do not capture startup peaks." />
+## Root causes
+
+<Finding
+  title="Servos dead, code fine"
+  symptom="The serial output showed pulses, but no servo moved."
+  measured="I held all three lines high. The microcontroller read back 1 on each. The buffer inputs sat at 100 to 140 mV."
+  cause="Pins 14, 15 and 16 weren’t soldered to their pads. A pin that reads its own level proves the chip works, not the joint."
+  fix="Resoldered the three pins."
+  verified="All three servos moved."
+/>
+<Finding
+  title="Board B wouldn’t flash"
+  symptom="It couldn’t be programmed, and the microcontroller got hot."
+  measured="Under 5 Ω from 3.3 V to ground. Board A read about 1 MΩ."
+  cause="Pins 7 to 9 were bridged under the chip. Its old LED program still ran, which hid the short."
+  fix="Replaced the microcontroller."
+  verified="The board could be programmed again and ran in the final machine."
+/>
+<Finding
+  title="Hang at startup"
+  symptom="The board stopped before reaching the main program. Two rounds of rework didn’t help."
+  measured="One status register said the 16 MHz crystal had failed to start."
+  cause="The course clock code gave the crystal 0.64 ms to start. This one needed longer."
+  fix="Raised the limit to 16.32 ms."
+  verified="Restarts worked at 4.1, 8.2 and 16.3 ms."
+/>
+
+I should have read that register before touching the soldering iron.
+
+We also had no gate drivers for the flywheel motors and no time to order any. I suggested we take apart hobby drones from Walmart, and their parts ended up driving the flywheels.
+
+## Current by operating state
+
+<BarChart
+  title="Board A supply current"
+  unit="mA"
+  max={800}
+  rows={[["Idle",24],["Servos holding",53],["Servos moving",318],["Flywheels 25%",234],["Flywheels 50%",407],["Flywheels 75%",583],["Flywheels 100%",774],["Shooting",769],["After Stop",23]]}
+  caption="Multimeter readings from our final lab report, December 2026. Board B drew 113 to 114 mA. A multimeter is too slow to catch startup peaks."
+/>
+
+After Stop, current fell back to the idle level, which confirms the motors and servos really were off.
+
+## The whole machine
+
+<Model name="machine" />
 
 ## What we verified
 
-The host tests recorded 254 checks across eight suites with zero failures. The PC tests could exercise control logic but couldn’t catch open solder joints. On the assembled machine we checked aiming, feeding, real returns and automatic stop at time up.
+<Results columns={["Requirement","How we checked","Result"]} rows={[
+  ["Round runs start to finish","Full rounds on the assembled machine","Pass"],
+  ["Returns are counted","Real balls through the beams","Pass"],
+  ["Stops when time is up","Full rounds on the assembled machine","Pass"],
+  ["Control logic","254 checks in 8 test suites on a PC","Pass"],
+  ["Launcher stops if the link is cut","300 ms limit in firmware","Not timed"],
+  ["Count accuracy of 95%","No counted trial recorded","Not tested"],
+  ["20 feeds without a jam","No counted trial recorded","Not tested"]
+]} caption="The last three are targets we set and didn’t measure." />
 
-The firmware sets a 300 ms link timeout. I don’t have a measured stop latency for a disconnected cable.
+Next I’d pull the link cable while a scope watches the motor signal, then log 100 balls to get real accuracy and jam rates.

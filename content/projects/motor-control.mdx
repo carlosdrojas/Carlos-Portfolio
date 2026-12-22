@@ -1,0 +1,68 @@
+## Summary
+
+<Facts items={[
+  ["Question","Which gains get two brushed motors to a new speed quickly without overshooting?"],
+  ["Hardware","TI robot chassis, MSPM0G3507 at 80 MHz, two brushed DC motors with encoders"],
+  ["Method","Scripted 50 to 100 RPM steps, 100 Hz logging on both wheels"],
+  ["Result","Tuned gains: 203 ms rise, 230 ms settling, 9% overshoot on the wheel average"],
+  ["Pass criterion","Average speed error under 5 RPM at 60 RPM. Measured 0.18 RPM."],
+  ["My part","Serial commands, speed logging, timing measurements and the test scripts. I also fixed the encoder input pins and moved the loop into the 100 Hz interrupt."]
+]} />
+
+## The loop under test
+
+<Graph name="motor-loop" />
+
+My teammates wrote the first versions of the controller, encoder driver and motor driver. I built the parts around them that made the loop testable.
+
+## Test setup
+
+Runs typed in by hand are hard to compare, because the timing changes each time. I wrote a Python script to run the test the same way every time.
+
+<Graph name="motor-rig" />
+
+1. Reset the command line and set the gains.
+2. Run at 50 RPM until the speed is steady.
+3. Step to 100 RPM. This also restarts the log.
+4. Wait 2.2 seconds, then read back 200 samples per wheel.
+5. Set the speed to zero, save the raw log and compute the metrics.
+
+Rise time runs from 10% to 90% of the step. Settling means staying within 5% of the final speed, which is the average of the last half second.
+
+## Step response
+
+<StepResponse />
+
+<Results columns={["Gains","Rise","Settling","Overshoot","Final error"]} rows={[
+  ["Slow: P 0, I 1/50","821 ms","990 ms","1.4%","2.5 RPM"],
+  ["Tuned: P 1/2, I 1/10","203 ms","230 ms","9.1%","0.2 RPM"],
+  ["Fast: P 1/4, I 1/2","68 ms","460 ms","35.9%","0.1 RPM"]
+]} caption="Average of both wheels, one run per setting." />
+
+The fast gains reached 100 RPM first, but overshot by a third and took twice as long to settle. With no proportional term, the slow gains were still short of the target when the 2-second log ended.
+
+**The average hides something.** With the tuned gains, the left wheel settled in 260 ms and the right wheel took 530 ms. Both wheels share one set of gains, so I’d tune them separately next.
+
+## Steady speed
+
+<Results columns={["Wheel","Average error","Largest error","Under 5 RPM?"]} rows={[
+  ["Left","0.29 RPM","1.0 RPM","Pass"],
+  ["Right","0.06 RPM","0.7 RPM","Pass"],
+  ["Both","0.18 RPM","1.0 RPM","Pass"]
+]} caption="Three 2-second logs at 60 RPM with the tuned gains, 1,200 samples in total." />
+
+## Does the loop fit in its time slot?
+
+The controller has 10 ms to finish. I timed both interrupts with a hardware timer that counts every clock cycle.
+
+<Results columns={["Speed","Controller, longest","Encoder, longest","Total interrupt load"]} rows={[
+  ["50 RPM","14.12 µs","3.95 µs","0.37%"],
+  ["100 RPM","13.83 µs","4.13 µs","0.62%"],
+  ["120 RPM","13.57 µs","4.13 µs","0.72%"]
+]} caption="Each row covers about 10 seconds. Encoder interrupts get more frequent as the motor speeds up, so 120 RPM is the worst case." />
+
+## Limits
+
+- The lab procedure runs the motors without a load. I don’t have torque, current or temperature data from these runs.
+- One run per gain setting shows the shape of the response, not how repeatable it is.
+- Next I’d repeat each setting at least five times, test under load, and measure how speed changes with voltage.

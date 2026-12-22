@@ -1,9 +1,15 @@
-## Power path
+## The board
 
-The high-side and low-side gates needed complementary drive. We probed both gate signals before checking ripple through the current-sense path.
+<Model name="buck" />
 
-<Diagram nodes={[["20 V input", "TPS2832 gate driver", "PWM"], ["Switching stage", "Two MOSFETs and a 100 \u00b5H inductor", "Filter"], ["Output", "About 5 V with shunt sensing"]]} caption="Functional overview." />
+<Graph name="buck-power" />
 
-## Scope checks
+## Bring-up
 
-<Results columns={["Check","Observation"]} rows={[["Gate outputs","Complementary drive at 50 kHz, 6 V amplitude"],["Sense path","Triangular inductor current ripple"],["Board access","16 test points for staged bring-up"]]} caption="The lab allowed a 50 kHz fallback. These captures don’t establish full-load efficiency or 100 kHz operation." />
+1. With no input power, check the two gate signals.
+2. Raise the input slowly from 3 V.
+3. Add the inductor, capacitors and load.
+
+<Results columns={["Check","What we saw"]} rows={[["Gate outputs","Opposite each other at 50 kHz, 6 V"],["Current sense","Triangular inductor ripple"],["Sense amplifier, tested earlier","0.257 V at 0.1 A, 2.38 V at 1.0 A"]]} caption="We ran at 50 kHz, the lab’s fallback when the gate driver misbehaves at 100 kHz. We didn’t measure efficiency or full load." />
+
+Next I’d measure input and output power at four loads to get an efficiency curve.

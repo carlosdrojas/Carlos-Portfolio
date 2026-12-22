@@ -29,7 +29,7 @@ export default function Hero() {
           Hiring? The{' '}
           {/* Full load on purpose: Work reads ?category= from the URL on mount. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/?category=reports#work">five engineering reports</a> show how I test, debug and
+          <a href="/?category=reports#work">six engineering reports</a> show how I test, debug and
           check my work.
         </p>
         <Socials />
