@@ -48,4 +48,17 @@ export const sequences: Record<string, SequenceSpec> = {
       { t: '1050 ms', from: 'inv', text: 'Old command expires, inverter stops' },
     ],
   },
+  'alarm-wifi': {
+    label: 'Changing the hour from a browser',
+    caption: 'The page doesn’t change the time itself. It shows whatever the clock last sent, so the page and the clock can’t drift apart.',
+    actors: [['web', 'Web page'], ['esp', 'Wi-Fi module'], ['mcu', 'Clock']],
+    steps: [
+      { t: 'every 1 s', from: 'mcu', to: 'esp', text: 'mode, hour, minute, second' },
+      { from: 'esp', to: 'web', text: 'same line, over a WebSocket' },
+      { t: 'click', from: 'web', to: 'esp', text: '“2”, hour up' },
+      { from: 'esp', to: 'mcu', text: '“2”, over UART' },
+      { from: 'mcu', text: 'Hour changes on the next main-loop pass' },
+      { t: 'within 1 s', from: 'mcu', to: 'web', text: 'the new time' },
+    ],
+  },
 };

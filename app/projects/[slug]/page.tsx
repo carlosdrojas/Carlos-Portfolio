@@ -80,6 +80,13 @@ const REPORT_LABELS: Record<string, string> = {
   fleetbus: 'Hardware test report · November 2026',
   'motor-control': 'Motor test report · November 2026',
   'ping-pong-machine': 'Design and bring-up report · December 2026',
+  'acoustic-modem': 'Lab test report · November 2026',
+  'alarm-clock': 'Design and test report · September 2026',
+  'music-player': 'Lab test report · October 2026',
+  'signal-generator': 'PCB design report · October 2026',
+  'adc-noise': 'Measurement report · September 2026',
+  pathsong: 'Pilot study report · April 2026',
+  'ece-319k': 'Lab series report · Spring 2025',
 };
 
 function anchor(text: string) {

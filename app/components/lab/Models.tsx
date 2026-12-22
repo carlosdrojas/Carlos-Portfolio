@@ -354,7 +354,7 @@ export function Breadboard({ worldScale = 1 }: { worldScale?: number }) {
 
 /* ---------- the Space Invaders board: custom PCB, LCD, and LP-MSPM0G3507 ---------- */
 
-// Everything below is modelled in millimetres, from the KiCad project (CDR3585) and
+// Everything below is modelled in millimetres, from the KiCad project and
 // TI's LaunchPad user guide (SLAU873), then scaled down to bench units.
 const MM = 0.0085;
 const BOARD = { w: 114.3, d: 88.9, cx: 107.95, cz: 82.55 };

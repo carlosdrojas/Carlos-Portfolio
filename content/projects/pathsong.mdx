@@ -1,7 +1,63 @@
+## Summary
+
+<Facts items={[
+  ["Question","Can sound alone guide someone through a room, and which sounds work best?"],
+  ["Method","Four people, 88 trials with the screen blocked, 11 sound settings in two test spaces"],
+  ["Result","87 of 88 trials reached the target. The average was 10.7 s to face it and 16.1 s to cross a room."],
+  ["Main finding","Tones that fade too sharply slowed people down (p = 0.017, four people)"],
+  ["3D demo","Finds a real object in a simulated kitchen and guides you to it"],
+  ["My part","In the 3D demo, I made the sound follow the planned route while you steer, kept the route up to date as you move, and added Mac support. Team of four with Marwan Shihadeh, Samuel Elele and Brandon Guo."]
+]} />
+
+## Watch it
+
+<Video src="/ink/pathsong-demo.mp4" poster="/ink/pathsong-demo.webp" caption="Wear headphones. The program looks for a microwave, plans a route and steers by sound." />
+
+I also recorded a [longer walkthrough on YouTube](https://youtu.be/jcd2gCReXcY). The [code, study logs and analysis are on GitHub](https://github.com/marwanleb/Pathsong).
+
 ## What the listener hears
 
-I used stereo position for the direction of the target and chirp rate for distance. Moving closer changes the chirp even if the target is directly ahead.
+- **Direction:** a low 80 Hz tone in one ear. Turn toward it. It goes silent when you face within 10° of the target.
+- **Distance:** a chirp that repeats faster as you get closer. It stops if you’re facing the wrong way, so you learn to turn first and then walk.
+- **Arrival:** one short chime.
 
-<Diagram nodes={[["Agent pose", "Heading and distance to goal", "Cue"], ["Audio engine", "Pan the tone and vary chirp rate", "Input"], ["Trial log", "Record movement and timing"]]} caption="Functional overview." />
+Spoken directions take attention and arrive one at a time. Tones can carry direction and distance together, all the time.
 
-The trial logger records movement throughout the run, so a route can be reviewed alongside the cue condition. The study setup alone doesn’t establish a benefit for participants.
+## How the 3D demo works
+
+<Graph name="pathsong-loop" />
+
+The sound points to the next corner on the route, not straight at the target through a counter. That first worked only when the program drove itself. I made it work when a person steers. The route is recalculated every 30 frames, and I fixed it so a new route picks up from where you are instead of starting over.
+
+I also changed what counts as arriving: within 1 m of the target and facing within 20° of it.
+
+## The study
+
+Each person did two practice trials with the screen on, then 22 with it blocked. We changed one setting at a time: how fast the chirp could get, or how quickly the direction tone faded as you turned away.
+
+<BarChart
+  title="Average time to cross the room"
+  unit="s"
+  max={26}
+  rows={[["Fade 0.01",11.8],["Fade 0.04",12.4],["Fade 0.08",7.9],["Fade 0.12",12.4],["Fade 0.16",21.8],["Fade 0.20",19.8]]}
+  caption="Four trials per bar. 0.04 was our default. A higher number means the tone fades faster as you turn away from the target."
+/>
+
+With a sharp fade, the tone is nearly silent unless you already face the right way. People lost it and had to search. The two sharpest settings were the slowest.
+
+<Results columns={["Setting","Effect on room time","p-value","Reading"]} rows={[
+  ["Sharper fade","Slower","0.017","Worth a follow-up"],
+  ["Faster chirp","Slower","0.084","Not clear"],
+  ["Either one, facing test only","None found","over 0.5","No evidence"]
+]} caption="Linear regression with a separate baseline for each person." />
+
+The faster-chirp result leans on one trial. A single person ran out of time at 120 s on the fastest setting, which pulls that average up to 39 s.
+
+## Limits
+
+- **Four people is a pilot, not proof.** They steered with a keyboard in a simulation, not on foot.
+- The analysis made ten comparisons. At that count, one result under 0.05 can easily be luck.
+- The fastest setting (0.08) sits in the middle, so I wouldn’t claim the best value. I’d only say to stay below 0.16.
+- The object finder makes mistakes. In the video it calls a cabinet a TV.
+
+Next I’d test with people who are blind or have low vision, and compare against spoken directions.

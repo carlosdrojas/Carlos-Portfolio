@@ -16,4 +16,4 @@ All models downloaded from Poly Pizza (https://poly.pizza).
 
 ## Exported from KiCad
 
-`custom-pcb-parts.glb` and `/public/lab/custom-pcb-top.png` come from Carlos's own PCB (`CDR3585`, https://github.com/carlosdrojas/2025PCB_Camp). The through-hole part shapes are from the KiCad 3D model library (https://gitlab.com/kicad/libraries/kicad-packages3D), licensed CC-BY-SA 4.0 with an exception for use in designs.
+`custom-pcb-parts.glb` and `/public/lab/custom-pcb-top.png` come from Carlos's own Space Invaders PCB. The through-hole part shapes are from the KiCad 3D model library (https://gitlab.com/kicad/libraries/kicad-packages3D), licensed CC-BY-SA 4.0 with an exception for use in designs.

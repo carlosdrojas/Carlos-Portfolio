@@ -1,0 +1,57 @@
+## Summary
+
+<Facts items={[
+  ["Question","How much of a 12-bit reading is real, and how much does averaging help?"],
+  ["Hardware","MSPM0G3507’s built-in analog-to-digital converter"],
+  ["Noise","About 5.4 usable bits, by three methods that agree"],
+  ["Averaging","64 samples raised it from 6.9 to 8.9 bits"],
+  ["Cost","Each averaged reading takes many conversions, so the interrupt runs longer"],
+  ["Team","Two people, with Jason Juarez"]
+]} />
+
+## Three ways to measure noise
+
+<Results columns={["Method","Signal","Noise","Ratio","Usable bits"]} rows={[
+  ["Voltmeter","1.688 V","0.038 V","44.4","5.5"],
+  ["Oscilloscope","1.706 V","0.041 V","41.2","5.4"],
+  ["Software, no averaging","2.32 V","0.05 V","42.2","5.4"]
+]} caption="Usable bits is the base-2 logarithm of signal over noise." />
+
+The voltmeter is quickest. The oscilloscope shows how the noise changes over time. Software sees exactly what the program will see. When all three agree, I trust the number.
+
+## How much averaging helps
+
+<BarChart
+  title="Usable bits after hardware averaging"
+  unit="bits"
+  max={12}
+  rows={[["1 sample",6.91],["2 samples",7.10],["4 samples",7.21],["8 samples",7.33],["16 samples",8.21],["32 samples",8.48],["64 samples",8.85]]}
+  caption="A separate series of runs that started from a quieter signal, so compare these bars with each other and not with the table above."
+/>
+
+If every sample’s noise were random and unrelated, averaging 64 would improve the ratio by 8 times. It improved by 3.8 times, from 120 to 461. That tells me part of the noise is shared between neighboring samples, and averaging can’t remove that part.
+
+## A bug that hides
+
+The program flips two LEDs on the same port, one from the main loop and one from an interrupt. Flipping a pin means read, change, write back. If the interrupt lands in the middle, the main loop writes back an old value and the interrupt’s change disappears.
+
+We caught it on the logic analyzer. The fix was to write the new value in one step, so there is no middle to interrupt. Sampling jitter was 50 ns, or four clock cycles.
+
+## Turning a voltage into a distance
+
+We used the converter to calibrate an infrared distance sensor at four distances.
+
+<BarChart
+  title="Calibration error"
+  unit="mm"
+  max={80}
+  rows={[["100 mm",3],["150 mm",15],["200 mm",21],["300 mm",64]]}
+  caption="Error of the fitted curve at the same four points used to make it. The average is 25.75 mm."
+/>
+
+The average hides the real problem. The fit is good up close and poor at 300 mm. The readings there explain why: 1757 at 300 mm against 1820 at 200 mm. The sensor’s output barely changes over that range, so a small amount of noise becomes a large distance error.
+
+## Limits
+
+- Each setting was run once.
+- Four points are too few to check a curve. I’d take ten or more, and test it on points I didn’t use for the fit.

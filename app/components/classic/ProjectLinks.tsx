@@ -4,8 +4,8 @@ import type { Project } from '../../data/projects';
 // Places to see the project outside its own page. The portfolio doesn't link to itself.
 export default function ProjectLinks({ project: p }: { project: Project }) {
   const links = [
-    p.liveUrl && p.slug !== 'portfolio' && { href: p.liveUrl, text: 'Live site', Icon: ExternalLink },
     p.githubUrl && { href: p.githubUrl, text: 'GitHub', Icon: Github },
+    p.liveUrl && p.slug !== 'portfolio' && { href: p.liveUrl, text: 'Live site', Icon: ExternalLink },
     p.videoUrl && { href: p.videoUrl, text: 'Video', Icon: CirclePlay },
   ].filter((l) => !!l);
   return (

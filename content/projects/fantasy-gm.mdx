@@ -1,7 +1,62 @@
-## Why FLEX matters
+## Summary
 
-A player eligible for two slots can block another player if the first open position wins. I used an assignment solver so the lineup has to satisfy all slot constraints together.
+<Facts items={[
+  ["What it does","Reads an ESPN fantasy football league and suggests lineups, pickups and trades"],
+  ["Lineups","Solved exactly as an assignment problem, not by picking the best player first"],
+  ["Playoff odds","5,000 simulated seasons, run again for any trade you’re considering"],
+  ["Tests","104, passing on both SQLite and Postgres, with a fake ESPN server"],
+  ["Try it","The live demo is a made-up league with 264 real NFL players’ points"],
+  ["My part","Solo. It only reads from ESPN and never changes a team."]
+]} />
 
-<Diagram nodes={[["ESPN sync", "Store league history", "Roster"], ["Optimizer", "Find a legal position assignment", "Scores"], ["Dashboard", "Compare lineups and playoff odds"]]} caption="Functional overview." />
+<Photo src="/fantasy-gm.jpg" alt="Trade ideas page with cards showing which players each side sends, the points gained and the chance the other team accepts" caption="Trade ideas in the demo league. Each card shows what both sides gain and how likely the other manager is to accept." />
 
-The trade finder compares proposed rosters without submitting trades. Playoff odds describe the simulation assumptions.
+## Architecture
+
+<Graph name="fgm-system" />
+
+## Why the best lineup isn’t obvious
+
+A FLEX slot takes a running back, receiver or tight end. Fill each slot with the best player left, in the wrong order, and you can strand someone good on the bench.
+
+<Results columns={["Slot","Fill FLEX first","Solve all slots together"]} rows={[
+  ["FLEX","Running back A, 18 points","Receiver C, 11 points"],
+  ["Running back","Running back B, 6 points","Running back A, 18 points"],
+  ["Receiver","Receiver D, 14 points","Receiver D, 14 points"],
+  ["Total","38 points","43 points"]
+]} caption="A made-up example with four players." />
+
+I treat it as matching players to slots and solve for the highest total. The answer is always the best legal lineup, even with several FLEX slots.
+
+## Trades and playoff odds
+
+- **Trades:** it checks every 1-for-1 to 2-for-2 deal with every team. Your gain is the change in your best lineup, so a star who’d sit on your bench is worth little.
+- **Will they accept?** It estimates that mostly from raw player value, because that’s what the other manager sees.
+- **Odds:** each simulated season draws weekly scores from a team’s record and current roster. A trade re-runs the simulation with both new rosters.
+
+## A bug only the real database found
+
+<Finding
+  title="Sync failed on Postgres, passed on SQLite"
+  symptom="The first test on the hosted database failed while saving ESPN data."
+  measured="ESPN had sent the status FAILED_INVALIDPLAYERSOURCE, which is 26 characters."
+  cause="The column allowed 24. SQLite ignores that limit. Postgres enforces it."
+  fix="Removed the length limit on text that comes from ESPN."
+  verified="Added a regression test. The whole suite now runs on both databases."
+/>
+
+## Keeping accounts safe
+
+- The server checks each sign-in token’s signature, issuer and expiry itself. A bad token gets a 401.
+- ESPN cookies are encrypted before they’re stored.
+- Knowing a private league’s ID isn’t enough to open it. The server asks ESPN again with your own cookies.
+- The assistant can only read. It runs on a key the visitor supplies, so nobody can spend mine.
+
+Thirteen of the tests cover these rules.
+
+## Limits
+
+- I’m the only person with a real account so far.
+- The server sleeps when idle, so the first visit can take 10 to 30 seconds.
+- ESPN’s cookies expire every few weeks, and users have to paste new ones.
+- I haven’t compared the playoff odds with how past seasons turned out. That’s the next thing to check.

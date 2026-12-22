@@ -1,7 +1,48 @@
-## Moving samples between tasks
+## Summary
 
-Across the labs I worked up from register-level assembly to interrupt-driven peripherals. A software FIFO let the producer and consumer operate at different moments.
+<Facts items={[
+  ["Course","Introduction to Embedded Systems, UT Austin, spring 2025"],
+  ["Hardware","MSPM0G3507, an 80 MHz Arm Cortex-M0+ microcontroller"],
+  ["Languages","Assembly in Labs 1, 2 and 6, and C in the rest"],
+  ["Best measurement","A position sensor calibrated to 0.015 cm average error"],
+  ["Team","Labs 1 to 3 alone. Labs 4 to 9 with Grant Osinde."],
+  ["Provided","The display library, clock and timer helpers and test tools came from the course"]
+]} />
 
-<Diagram nodes={[["ADC", "Sample a position", "Queue"], ["FIFO", "Buffer work between interrupts", "UART"], ["Receiver", "Read the transferred sample"]]} caption="Functional overview." />
+## The nine labs
 
-The traffic controller and arcade game have separate project pages.
+<Results columns={["Lab","What it taught"]} rows={[
+  ["1. Search through records in memory","Assembly, pointers, strings"],
+  ["2. LED dimmer with four brightness levels","Timing with counted clock cycles"],
+  ["3. A 50-entry log with timestamps","Debugging without stopping the program"],
+  ["4. Traffic light with three sensors","A 12-state machine stored as a table"],
+  ["5. Four-key piano","A 5-bit DAC made from resistors"],
+  ["6. Number display","Talking to the LCD’s serial port in assembly"],
+  ["7. Position sensor","Sampling, calibration, fixed-point math"],
+  ["8. Sensor over a serial link","Interrupts and queues"],
+  ["9. Space Invaders","Putting it all together"]
+]} caption="Lab 4 and Lab 9 have their own pages." />
+
+[Traffic light](/projects/traffic-light) · [Space Invaders](/projects/space-invaders)
+
+## Lab 5: sound from resistors
+
+Five pins and a set of resistors make 32 voltage levels. An interrupt steps through a 32-point sine wave, and changing how often it runs changes the note. The four keys play 261.6, 329.6, 392 and 440 Hz. A fifth key switches between five sounds, including recorded audio.
+
+## Lab 6: dividing without a divide instruction
+
+This processor can’t divide in hardware. To split a number into digits, we multiplied by 52,429 and shifted right by 19 places, which gives the same answer as dividing by ten for any 16-bit number.
+
+## Lab 7: how good is the position sensor?
+
+A sliding knob changes a voltage, and we turned that voltage into a distance. This processor has no hardware for decimals, so the math uses whole numbers and one shift.
+
+We measured five known positions and fitted a line. Over those points, the average error was 0.015 cm and the worst was 0.023 cm. That checks the fit. It doesn’t show how the sensor behaves at positions we didn’t measure.
+
+## Lab 8: two loops at different speeds
+
+<Graph name="ece319k-link" />
+
+Data arrives when it arrives. The display is slow. A queue between them lets each work at its own pace.
+
+Looking back at the code, I found a weakness. If the queue fills up, new characters are dropped and nothing records it. I’d count the losses and show them, because a silent failure is the hardest kind to find.

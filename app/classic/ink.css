@@ -606,8 +606,8 @@ html:has(.classic) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.2em 1.4em;
-  margin-top: 0.7em;
+  gap: 0.6em 0.7em;
+  margin-top: 0.9em;
 }
 .card-links:empty {
   display: none;
@@ -625,6 +625,18 @@ html:has(.classic) {
   font-weight: 600;
   font-size: 0.95em;
 }
+.card-links .ink-link {
+  margin-right: 0.6em;
+}
+.project-link {
+  min-height: 36px;
+  padding: 0 0.8em;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.project-link:hover {
+  border-color: var(--link);
+}
 @media (max-width: 520px) {
   .filters small {
     margin-left: 0;
@@ -640,4 +652,14 @@ html:has(.classic) {
 }
 .art-28 {
   background: #151d2c;
+}
+.art-29,
+.art-30,
+.art-31 {
+  aspect-ratio: 1.52;
+  background: #05070b;
+}
+.art-29 img,
+.art-30 img {
+  width: 100%;
 }

@@ -26,7 +26,7 @@ export function ProjectsPanel({ onOpen }: { onOpen: (id: SpotId) => void }) {
             ))}
           </div>
           <div className="flex flex-wrap gap-3">
-            <a className={link} href={`/projects/${p.slug}`}>{p.writeupOrder ? 'Read writeup' : 'Project details'}</a>
+            <a className={link} href={`/projects/${p.slug}`}>{p.report ? 'Read the report' : 'Project details'}</a>
             {p.liveUrl && <a className={link} href={p.liveUrl} target="_blank" rel="noopener noreferrer">Live site</a>}
             {p.githubUrl && <a className={link} href={p.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>}
             {p.videoUrl && <a className={link} href={p.videoUrl} target="_blank" rel="noopener noreferrer">Video</a>}

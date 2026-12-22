@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -15,6 +15,9 @@ interface Props {
   picked: string | null;
   onPick: (part: Pick) => void;
   hidden?: string[];
+  // Each press of the zoom buttons adds or takes away one.
+  zoom: number;
+  onReady: () => void;
 }
 
 const DIRECTIONS: Record<Camera, [number, number, number]> = {
@@ -57,10 +60,18 @@ function partOf(object: THREE.Object3D | null): Pick {
   return null;
 }
 
-function Model({ url, camera: view, picked, onPick, hidden }: Props) {
+function Model({ url, camera: view, picked, onPick, hidden, zoom, onReady }: Props) {
   const { scene: source } = useGLTF(url, false, true);
   const { camera, invalidate, size } = useThree();
   const controls = useRef<Controls>(null);
+  const zoomed = useRef(0);
+  // The still picture stays up until the first frame has been drawn.
+  const drawn = useRef(false);
+  useFrame(() => {
+    if (drawn.current) return;
+    drawn.current = true;
+    requestAnimationFrame(onReady);
+  });
 
   const model = useMemo(() => {
     const root = source.clone(true);
@@ -99,8 +110,17 @@ function Model({ url, camera: view, picked, onPick, hidden }: Props) {
     cam.updateProjectionMatrix();
     controls.current?.target.set(0, 0, 0);
     controls.current?.update();
+    zoomed.current = 0;
     invalidate();
   }, [view, bounds, camera, size, invalidate]);
+
+  useEffect(() => {
+    if (zoom === zoomed.current) return;
+    camera.position.multiplyScalar(0.8 ** (zoom - zoomed.current));
+    zoomed.current = zoom;
+    controls.current?.update();
+    invalidate();
+  }, [zoom, camera, invalidate]);
 
   // A box around every piece of the selected part.
   const outline = useMemo(() => {
@@ -133,7 +153,8 @@ function Model({ url, camera: view, picked, onPick, hidden }: Props) {
         }}
       />
       {outline && <primitive object={outline} />}
-      <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={bounds.x * 0.25} maxDistance={bounds.x * 4} />
+      {/* The wheel and vertical swipes stay with the page. Zoom has its own buttons. */}
+      <OrbitControls ref={controls} makeDefault enablePan={false} enableZoom={false} minDistance={bounds.x * 0.25} maxDistance={bounds.x * 4} />
     </>
   );
 }
