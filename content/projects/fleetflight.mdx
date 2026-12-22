@@ -1,29 +1,55 @@
-## The failure a normal run missed
+## Summary
 
-I built FleetFlight to check what happens when battery firmware components receive events in different orders. In the ordinary fault scenario, discharge stopped in 200 ms. When a battery fault and a lost hub connection happened together, the inverter kept discharging for **1050 ms**. The model required it to stop in under 500 ms.
-
-These are simulated times in my reference model. The checker doesn’t run on production battery firmware.
+<Facts items={[
+  ["Problem","Parts of a battery system can each pass their own tests and still fail together when messages are late or lost"],
+  ["Method","Search every order of events within set limits, then save the shortest failure"],
+  ["Found","The inverter kept discharging for 1050 ms after a battery fault. The limit was 500 ms."],
+  ["Fix","The inverter now stops by itself after 200 ms of silence. Worst case across the new search: 450 ms."],
+  ["Scale","1,291,349 states in 38.2 s on one thread"],
+  ["Scope","Simulated time on reference firmware I wrote. It hasn’t run on production battery firmware."]
+]} />
 
 ## Architecture
 
-<Diagram nodes={[
-  ["Reference model","Battery manager, hub and inverter","States"],
-  ["Bounded search","Explore event orders and check five properties","Trace"],
-  ["Replay","Run the same transitions and generate a pytest regression"]
-]} caption="Breadth-first search finds a shortest failing trace within the configured bounds. The viewer replays that trace." />
+<Graph name="fleetflight-flow" />
 
-I bounded the search at 120 moves, three injected events and four seconds of model time. The failing trace needed only two injections and ten ticks. The hub lost its link to the inverter at the same instant the battery manager reported a fault.
+The limits were 120 moves, three injected problems and four seconds of model time. A pass only means something inside those limits, so every report prints them.
 
-## Replay before and after
+## The failure a normal test missed
 
-<Results columns={["Version","Fault to stop","Under 500 ms?"]} rows={[
- ["0.3.1 baseline","1050 ms","Fail"],["0.3.2 hub change","1050 ms","Fail"],["0.3.3 inverter change","250 ms","Pass"]
-]} caption="The same counterexample, cex-286e0592, replayed on each version." />
+With only a battery fault, discharge stopped in 200 ms. The search found that adding one lost link at the same instant broke the limit.
 
-Changing the hub couldn’t help once its link went down. The inverter needed its own limit on how long to trust the last discharge command. I replayed the baseline failure 100 times and got identical results each time.
+<Sequence name="fleetflight-failure" />
+
+It took two injected problems and ten 50 ms ticks. Because the search goes breadth-first, no shorter failure exists within the limits.
+
+## Two fixes, one of which worked
+
+<BarChart
+  title="Time from battery fault to stop"
+  unit="ms"
+  max={1200}
+  limit={{ value: 500, label: "500 ms limit" }}
+  rows={[["0.3.1 baseline",1050],["0.3.2 hub",1050],["0.3.3 inverter",250]]}
+  caption="The same saved failure, replayed on each version."
+/>
+
+My first fix changed the hub. It couldn’t help, because the hub’s message never got through. The inverter needed its own limit on how long to trust an old command.
+
+I replayed the original failure 100 times and got identical results each time. That matters, because a failure that only shows up sometimes makes a poor regression test.
 
 ## Checking the fix
 
-The original run visited 1,291,349 states in 38.2 seconds. With the inverter change, the checker visited 1,187,853 states in 35.5 seconds and all five properties passed within the bounds. Across the new search, the longest fault-to-stop window was 450 ms.
+<Results columns={["Safety rule","0.3.1","0.3.3"]} rows={[
+  ["Stop within 500 ms of a battery fault","Fail","Pass"],
+  ["No high power without a battery report","Fail","Pass"],
+  ["Never run an expired command","Pass","Pass"],
+  ["Never apply the same command twice","Fail","Pass"],
+  ["Stop within 1500 ms if the hub goes silent","Pass","Pass"]
+]} caption="Full searches within the same limits. The fixed version explored 1,187,853 states in 35.5 s." />
 
-The [run log](https://github.com/carlosdrojas/fleetflight/blob/main/STATUS.md) records the commands and counts. The hosted demo loads a saved search result and runs individual replays on demand.
+I also broke the fixed version on purpose in six ways. The checks caught all six.
+
+## Check it yourself
+
+The [run log](https://github.com/carlosdrojas/fleetflight/blob/main/STATUS.md) lists the commands and counts. The live site shows a saved search and runs replays on demand.

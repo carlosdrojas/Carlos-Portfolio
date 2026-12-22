@@ -1,32 +1,50 @@
-## Which batteries need a technician?
+## Summary
 
-At a 48-hour hackathon, our team of three had to decide what to do with a fleet of faulted home batteries. Pulling a healthy inverter meant sending someone out to replace hardware for no reason. I built the response engine and fleet simulator. My teammates handled fault detection, login and the technician dashboard.
+<Facts items={[
+  ["Problem","Decide which faulted home batteries need a technician, without pulling healthy hardware"],
+  ["Result","40 of 47 cases matched a hidden answer key. No healthy unit was pulled."],
+  ["Built in","48 hours, team of three"],
+  ["Data","Synthetic telemetry and simulated devices"],
+  ["Tests","147 total, 116 of them on my modules"],
+  ["My part","Planner, policy gate, approvals, verifier, technician scheduling and the fleet simulator"]
+]} />
 
-We graded 47 cases against a hidden answer key. **40 matched. We pulled no healthy hardware and sent technicians on seven unnecessary visits.** All of this ran on synthetic telemetry and simulated devices.
+## Architecture
 
-## Decision path
+<Graph name="arca-flow" />
 
-<Diagram nodes={[
-  ["Planner","Claude or a fixed playbook selects catalog actions","Plan"],
-  ["Policy gate","Code checks risk and required approvals","Allow"],
-  ["Simulator","Run the approved step and read the device back"]
-]} caption="A proposal goes through a policy check before execution. If verification fails, the case advances to another step or escalates." />
+I didn’t want a language model deciding whether a reboot was safe. The model picks from a fixed list of actions, and about 130 lines of plain code decide what’s allowed. That code looks up each action’s risk level itself and ignores anything the model says about it.
 
-The model can propose a reboot. It can’t decide whether that reboot is allowed. A thermal safety case blocks remote actuation, and the simulator enforces that rule a second time. For an approved step, my verifier reads device status again before handing the case to an engineer for closure.
+## What the gate enforces
+
+<Results columns={["Action","Who approves","Blocked when"]} rows={[
+  ["Watch, or file a bug report","Nobody","Never"],
+  ["Read device logs","Ops or engineer","Never"],
+  ["Reboot","Ops or engineer","Safety case, unknown cause, or low confidence"],
+  ["Update firmware","Engineer only","Same, or the version isn’t on the approved list"],
+  ["Send a technician","Ops or engineer","Never"],
+  ["Pull the hardware","Ops and engineer, two people","Nobody has confirmed the fault on site, unless it’s a safety case"]
+]} caption="Low confidence means under 0.5. The simulator refuses unsafe actions separately, so a gate bug alone can’t cause one." />
 
 <Video src="/ink/arca.mp4" poster="/arca.jpg" caption="Silent demo. The policy gate denies a remote reboot on a safety case. An operator approves dispatch and the visit appears on the timeline." />
 
-## What the test caught
+## Results
 
-<Results columns={["Outcome","Cases","Interpretation"]} rows={[
- ["Matched reference","40 of 47","Same outcome as the key"],
- ["Wrong pulls","0","No healthy unit removed"],
- ["Missed pulls","0","All required pulls identified"],
- ["Extra visits","7","Field work the key didn’t require"]
-]} caption="End-to-end run with all requested approvals granted. The planner did not receive the answer key." />
+<Results columns={["Outcome","Cases","Meaning"]} rows={[
+ ["Matched the key","40 of 47","Same action as the answer key"],
+ ["Healthy units pulled","0","The costly mistake we designed against"],
+ ["Required pulls missed","0","Every unit that had to come out was flagged"],
+ ["Extra visits","7","A technician went when the key said no"]
+]} caption="Every requested approval was granted. The planner never saw the key." />
 
-Five false alarms went through as safety events. Two gateway outages came back unknown. Both paths required a visit. Relaxing the safety gate would have hidden a diagnosis problem, so I’d start with those seven inputs.
+## Where the seven misses came from
 
-## Reproduce the result
+All seven were diagnosis errors, and the gate did its job on each one. Five false alarms came in labeled as safety events. Two gateway outages came in as unknown. Both labels require a person on site.
 
-The response and simulation modules account for 116 of the project’s 147 tests. The [evaluation test](https://github.com/carlosdrojas/base-hackathon/blob/main/src/response/core-pack.test.ts) grades the simulator’s final state. The [response engine](https://github.com/carlosdrojas/base-hackathon/tree/main/src/response) and [simulator](https://github.com/carlosdrojas/base-hackathon/tree/main/src/sim) are separate so the planner can’t declare its own fix successful.
+Loosening the gate would have raised the score and hidden the real problem. I’d fix those seven diagnoses first.
+
+## Check it yourself
+
+- [Evaluation test](https://github.com/carlosdrojas/base-hackathon/blob/main/src/response/core-pack.test.ts), which grades the simulator’s final state
+- [Response engine](https://github.com/carlosdrojas/base-hackathon/tree/main/src/response) and [simulator](https://github.com/carlosdrojas/base-hackathon/tree/main/src/sim), kept separate so the planner can’t mark its own work as fixed
+- [Design document](https://github.com/carlosdrojas/base-hackathon/blob/main/docs/field-rca/response-agent.md)

@@ -1,7 +1,9 @@
-## On the board
+## The board
 
-A teammate and I built the game and the PCB. The microcontroller updates the game state as inputs arrive. The display shows the resulting player and enemy positions.
+<Model name="invaders" />
 
-<Diagram nodes={[["Controls", "Read joystick and button inputs", "Update"], ["MSPM0", "Advance game state", "Draw"], ["Display", "Render the next frame"]]} caption="Functional overview." />
+## The display that didn’t work
 
-<Photo src="/lab/custom-pcb-top.png" alt="ECE 319K PCB with joystick, switch and display footprints" caption="Board layout for the embedded arcade project." />
+The display didn’t work on our first board. We had drawn the footprint for the wrong type of display. We fixed it and had a new board made, and the game ran on it. I also found and reworked a few bad solder joints along the way.
+
+<Diagram nodes={[["Controls", "Read joystick and button inputs", "Update"], ["MSPM0", "Advance game state", "Draw"], ["Display", "Render the next frame"]]} caption="How the game runs." />

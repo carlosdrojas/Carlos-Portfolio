@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Search, ChevronRight, LayoutGrid, List } from 'lucide-react';
 import { projects } from '../../data/projects';
 import Technologies from './Technologies';
+import ProjectLinks from './ProjectLinks';
 import { ProjectVisual, hasVisual } from './Writeups';
 
 const categories = {
@@ -18,6 +19,7 @@ const categories = {
 const previews: Record<number, string> = {
   18: 'Our team of four needed motor drivers for a ping-pong launcher and had no time to order them. I suggested taking apart a hobby drone from Walmart. Its parts drove the flywheels. We placed fourth out of 20 teams.',
   19: 'I pulled the battery controller offline and timed the other board’s response. It entered limp-home mode in 519.6 ms and recovered in just over a second.',
+  28: 'I wrote a Python script that steps two motors from 50 to 100 RPM, logs both wheels and scores the response. The tuned gains settled in 230 ms.',
   17: 'I built a browser extension and a TypeScript solver to find conflict-free schedules across 11,473 UT course sections.',
 };
 const featured = projects
@@ -131,25 +133,37 @@ export default function Work() {
               <Technologies items={p.tags} />
               <h3>{p.title}</h3>
               <p>{previews[p.id] ?? p.summary}</p>
-              <a className="ink-link" href={`/projects/${p.slug}`}>
-                {p.id === 18 || p.id === 19 ? 'Read test report' : 'Read writeup'}
-              </a>
+              <div className="card-links">
+                <a className="ink-link" href={`/projects/${p.slug}`}>
+                  Read the report
+                </a>
+                <ProjectLinks project={p} />
+              </div>
             </div>
           </article>
         ))}
         {pictures.length > 0 && (
           <div className="project-gallery">
             {pictures.map((p) => (
-              <a key={p.id} href={`/projects/${p.slug}`}>
-                <ProjectVisual project={p} />
-                <h3>
-                  {p.title}
-                  <ChevronRight size={18} aria-hidden="true" />
-                </h3>
-                <p>{p.summary}</p>
+              <article key={p.id}>
+                <a href={`/projects/${p.slug}`}>
+                  <ProjectVisual project={p} />
+                  <h3>
+                    {p.title}
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </h3>
+                  <p>{p.summary}</p>
+                </a>
                 <Technologies items={p.tags} />
-                {p.report && <span className="report-cta">Read writeup</span>}
-              </a>
+                <div className="card-links">
+                  {p.report && (
+                    <a className="ink-link" href={`/projects/${p.slug}`}>
+                      Read the report
+                    </a>
+                  )}
+                  <ProjectLinks project={p} />
+                </div>
+              </article>
             ))}
           </div>
         )}
@@ -157,14 +171,19 @@ export default function Work() {
           <h3 className="more-projects">More projects</h3>
         )}
         {rows.map((p) => (
-          <a className="project-row" href={`/projects/${p.slug}`} key={p.id}>
-            <strong>{p.title}</strong>
+          <article className="project-row" key={p.id}>
+            <a href={`/projects/${p.slug}`}>
+              <strong>{p.title}</strong>
+            </a>
             <div>
               <p>{p.summary}</p>
               <Technologies items={p.tags} />
+              <div className="card-links">
+                <ProjectLinks project={p} />
+              </div>
             </div>
             <ChevronRight size={17} aria-hidden="true" />
-          </a>
+          </article>
         ))}
         {!results.length && (
           <p>

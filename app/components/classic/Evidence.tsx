@@ -26,6 +26,8 @@ export function Diagram({ caption, nodes }: { caption: string; nodes: string[][]
   );
 }
 
+const VERDICTS: Record<string, string> = { Pass: 'pass', Fail: 'fail', Differs: 'open', Open: 'open', 'Not timed': 'none', 'Not tested': 'none' };
+
 export function Results({
   columns,
   rows,
@@ -53,7 +55,7 @@ export function Results({
             <tr key={key}>
               <th scope="row">{key}</th>
               {values.map((v, i) => (
-                <td key={i}>{v}</td>
+                <td key={i}>{VERDICTS[v] ? <span className={`verdict ${VERDICTS[v]}`}>{v}</span> : v}</td>
               ))}
             </tr>
           ))}
