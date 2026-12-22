@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { ArrowRight, ArrowDown } from 'lucide-react';
 
@@ -34,7 +35,7 @@ export function Results({
   caption,
 }: {
   columns: string[];
-  rows: string[][];
+  rows: [string, ...ReactNode[]][];
   caption: string;
 }) {
   return (
@@ -55,7 +56,7 @@ export function Results({
             <tr key={key}>
               <th scope="row">{key}</th>
               {values.map((v, i) => (
-                <td key={i}>{VERDICTS[v] ? <span className={`verdict ${VERDICTS[v]}`}>{v}</span> : v}</td>
+                <td key={i}>{typeof v === 'string' && VERDICTS[v] ? <span className={`verdict ${VERDICTS[v]}`}>{v}</span> : v}</td>
               ))}
             </tr>
           ))}

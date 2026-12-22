@@ -68,8 +68,10 @@ export default function Work() {
     url.hash = 'work';
     history.replaceState(null, '', url);
   }
+  const searching = query.trim() !== '';
   const results = catalog.filter(
     (p) =>
+      (!p.partOf || category === 'reports' || searching) &&
       (category === 'all' || (category === 'reports' ? p.report : p.categories.includes(category))) &&
       [p.title, p.summary, p.description, ...p.tags]
         .join(' ')
@@ -121,7 +123,7 @@ export default function Work() {
             </button>
           ))}
           <small aria-live="polite">
-            {results.length} of {catalog.length}
+            {results.length} {results.length === 1 ? 'project' : 'projects'}
           </small>
         </div>
         {leads.map((p) => (

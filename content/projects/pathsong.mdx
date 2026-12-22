@@ -2,7 +2,7 @@
 
 <Facts items={[
   ["Question","Can sound alone guide someone through a room, and which sounds work best?"],
-  ["Method","Four people, 88 trials with the screen blocked, 11 sound settings in two test spaces"],
+  ["Method","The four of us, 88 trials with the screen blocked, 11 sound settings in two test spaces"],
   ["Result","87 of 88 trials reached the target. The average was 10.7 s to face it and 16.1 s to cross a room."],
   ["Main finding","Tones that fade too sharply slowed people down (p = 0.017, four people)"],
   ["3D demo","Finds a real object in a simulated kitchen and guides you to it"],
@@ -13,7 +13,7 @@
 
 <Video src="/ink/pathsong-demo.mp4" poster="/ink/pathsong-demo.webp" caption="Wear headphones. The program looks for a microwave, plans a route and steers by sound." />
 
-I also recorded a [longer walkthrough on YouTube](https://youtu.be/jcd2gCReXcY). The [code, study logs and analysis are on GitHub](https://github.com/marwanleb/Pathsong).
+Our [project website](https://deploy-azure-sigma.vercel.app) lets you play each sound in the browser and drag a slider to feel the fade setting. I also recorded a [longer walkthrough on YouTube](https://youtu.be/jcd2gCReXcY). The [code, study logs and analysis are on GitHub](https://github.com/marwanleb/Pathsong).
 
 ## What the listener hears
 
@@ -55,7 +55,7 @@ The faster-chirp result leans on one trial. A single person ran out of time at 1
 
 ## Limits
 
-- **Four people is a pilot, not proof.** They steered with a keyboard in a simulation, not on foot.
+- **This is a pilot, not proof.** The four people in this analysis were our own team, so we already knew what the sounds meant. We steered with a keyboard in a simulation, not on foot.
 - The analysis made ten comparisons. At that count, one result under 0.05 can easily be luck.
 - The fastest setting (0.08) sits in the middle, so I wouldn’t claim the best value. I’d only say to stay below 0.16.
 - The object finder makes mistakes. In the video it calls a cabinet a TV.

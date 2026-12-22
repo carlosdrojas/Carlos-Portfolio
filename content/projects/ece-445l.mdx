@@ -1,0 +1,22 @@
+## The labs
+
+<Results columns={["What we built or measured","Report"]} rows={[
+  ["Lab 2. How much noise a 12-bit input has, and how much averaging helps",<a href="/projects/adc-noise">ADC noise</a>],
+  ["Labs 3 and 4. An alarm clock with a hand-wave sensor and a web page",<a href="/projects/alarm-clock">Alarm clock</a>],
+  ["Lab 5. A music player with melody and bass from one output",<a href="/projects/music-player">Music player</a>],
+  ["Lab 6. A battery-powered signal generator board. Designed on my own, not built.",<a href="/projects/signal-generator">Signal generator</a>],
+  ["Lab 8. A controller that holds two robot wheels at a set speed",<a href="/projects/motor-control">Motor control</a>],
+  ["Lab 9. A robot that takes its commands as sound",<a href="/projects/acoustic-modem">Robot driven by sound</a>],
+  ["Labs 7 and 10. The final project: two custom boards that launch, aim and score",<a href="/projects/ping-pong-machine">Ping-pong machine</a>]
+]} caption="All of them use the MSPM0G3507, an 80 MHz Arm Cortex-M0+ microcontroller." />
+
+## How they build on each other
+
+The early labs were in pairs, with Jason Juarez. From Lab 7 on we were a team of four. Each report says which parts were mine.
+
+- **Measure first.** The noise lab showed how many bits of a reading are real.
+- **Keep interrupts short.** The alarm clock and music player do their timing in interrupts and leave slow work for later.
+- **Test with scripts.** For the motor and sound labs I wrote scripts that collect the numbers, so a test can be run again the same way.
+- **Then build the whole thing.** The final project needed all of it, on boards we designed ourselves.
+
+The course came after [ECE 319K](/projects/ece-319k), where I first used this microcontroller.
