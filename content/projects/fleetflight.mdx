@@ -1,0 +1,29 @@
+## The failure a normal run missed
+
+I built FleetFlight to check what happens when battery firmware components receive events in different orders. In the ordinary fault scenario, discharge stopped in 200 ms. When a battery fault and a lost hub connection happened together, the inverter kept discharging for **1050 ms**. The model required it to stop in under 500 ms.
+
+These are simulated times in my reference model. The checker doesn’t run on production battery firmware.
+
+## Architecture
+
+<Diagram nodes={[
+  ["Reference model","Battery manager, hub and inverter","States"],
+  ["Bounded search","Explore event orders and check five properties","Trace"],
+  ["Replay","Run the same transitions and generate a pytest regression"]
+]} caption="Breadth-first search finds a shortest failing trace within the configured bounds. The viewer replays that trace." />
+
+I bounded the search at 120 moves, three injected events and four seconds of model time. The failing trace needed only two injections and ten ticks. The hub lost its link to the inverter at the same instant the battery manager reported a fault.
+
+## Replay before and after
+
+<Results columns={["Version","Fault to stop","Under 500 ms?"]} rows={[
+ ["0.3.1 baseline","1050 ms","Fail"],["0.3.2 hub change","1050 ms","Fail"],["0.3.3 inverter change","250 ms","Pass"]
+]} caption="The same counterexample, cex-286e0592, replayed on each version." />
+
+Changing the hub couldn’t help once its link went down. The inverter needed its own limit on how long to trust the last discharge command. I replayed the baseline failure 100 times and got identical results each time.
+
+## Checking the fix
+
+The original run visited 1,291,349 states in 38.2 seconds. With the inverter change, the checker visited 1,187,853 states in 35.5 seconds and all five properties passed within the bounds. Across the new search, the longest fault-to-stop window was 450 ms.
+
+The [run log](https://github.com/carlosdrojas/fleetflight/blob/main/STATUS.md) records the commands and counts. The hosted demo loads a saved search result and runs individual replays on demand.

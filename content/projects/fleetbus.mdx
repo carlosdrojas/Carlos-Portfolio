@@ -1,0 +1,60 @@
+## What I tested
+
+If a battery monitor stopped talking, how long would the other controller keep acting on stale data? I built both nodes and measured the delay on the bench. **The controller entered limp-home mode in 519.6 ms.** The recovery delay was 1010.3 ms on one run and 1009.7 ms on another.
+
+I used two TI LP-MSPM0G3507 boards running FreeRTOS. A potentiometer stood in for pack voltage. The thermistor, CAN controllers, servo and display were physical hardware. I used a short, single-wire diode bus, so these measurements don’t establish behavior on a differential CAN network in a vehicle.
+
+## Architecture
+
+<Diagram nodes={[
+  ["Battery node","ADC inputs and fault state machine","CAN"],
+  ["Body node","Peer timer and limp-home logic","I/O"],
+  ["Outputs","Servo, fault LED and SPI display"]
+]} caption="Battery-to-body control path. The nodes exchange heartbeats every 100 ms at 500 kbit/s. The display runs in a separate task." />
+
+Every 100 ms the battery sends heartbeat 0x101 and pack status 0x200. The body sends heartbeat 0x102 and status 0x201 back. I used the body's fault indicator as the measurement point because a once-per-second console print could hide the entire delay.
+
+## Loss and recovery
+
+**Bench test · November 25, 2026.** I used an Analog Discovery 2 in record mode at 500 kS/s per channel.
+
+1. Bring both nodes to NORMAL. Connect channel 1 to battery TX (PA12), channel 2 to the body fault test point (PB13, J4.35), and use a common ground.
+2. Capture 20 seconds. Hold battery reset for about 6.5 seconds, release it and wait for NORMAL.
+3. Measure from the end of the last battery transmission to the rising edge on PB13. For recovery, use the start of the first returning transmission and the falling edge.
+
+<Results columns={["Event","Expected window","Measured"]} rows={[
+  ["Loss of peer","500 to 520 ms","519.6 ms"],
+  ["Recovery, run 1","1000 to 1020 ms","1010.3 ms"],
+  ["Recovery, run 2","1000 to 1020 ms","1009.7 ms"]
+]} caption="All three observations fell inside the timing windows. The windows include polling delay. Only one loss interval is recorded here." />
+
+## Servo timing
+
+The SG90 barely moved. On PB4 I found pulses from 7.90 to 15.80 ms, about eight times the intended widths. The clock calculation in the timer setup assumed 80 MHz divided by 8 and then 80 gave 1 MHz. It actually gave 125 kHz.
+
+<Results columns={["Timer setup","Period","Observation"]} rows={[
+ ["Prescaler 79","158.12 ms","Timer ran too slowly"],
+ ["Prescaler 9","19.768 ms","Clock still 1.2% fast"],
+ ["Crystal reference","20.0004 to 20.0009 ms","Target 20 ms"]
+]} caption="Board B, PB4. I measured the period at 200 kS/s. The final pulse widths were 0.999, 1.499 and 1.750 ms." />
+
+Changing the prescaler fixed the large error. The residual error led me to the PLL reference. I switched from the internal oscillator to the 40 MHz crystal and measured again. These are measurements of the command signal. I didn’t measure shaft angle, torque or backlash.
+
+## CAN capture
+
+<Capture />
+
+I fit the TX edges across about 70 bits of one frame. The fitted bit time was **2000.1 ns**, or 499.97 kbit/s. This plot shows the transmitter pin. Probing the shared wire gave a different result.
+
+## What stayed open
+
+The bus peaked at 4.0 to 4.3 V on release. A 100 Ω series resistor on node A cut its ringing peak from 4.22 V to 3.85 V. A plateau near 3.8 V still lasted about 5 µs. I didn’t establish its cause.
+
+In a separate ten-minute run both nodes stayed in NORMAL with no new CAN errors. That run checked communication continuity. It did not clear the electrical issue.
+
+## Bench files
+
+- [KiCad bench schematic (PDF)](/ink/fleetbus/bench.pdf)
+- [Raw transmitter capture (CSV)](/ink/fleetbus/can-tx.csv) and [ADC sweep (CSV)](/ink/fleetbus/adc.csv)
+- [Dated measurements and hardware bug log](https://github.com/carlosdrojas/fleetbus/blob/main/docs/measured.md)
+- [Bench procedure](https://github.com/carlosdrojas/fleetbus/blob/main/docs/mspm0-bench-steps.md) and [console captures](https://github.com/carlosdrojas/fleetbus/tree/main/docs/captures)

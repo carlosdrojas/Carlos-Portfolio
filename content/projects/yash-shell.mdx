@@ -1,0 +1,9 @@
+## Who owns the terminal?
+
+A pipeline can contain several processes, but the user expects to suspend or resume the job as a unit. The shell has to keep track of those processes after handing the terminal back to the prompt.
+
+<Diagram nodes={[["Command line", "Parse a pipeline", "Fork"], ["Child processes", "Wire pipes and redirect file descriptors", "Wait"], ["Job table", "Track running and suspended jobs"]]} caption="Functional overview." />
+
+## Try job control
+
+In the browser demo, run `sleep 10`, press Ctrl+Z and run `jobs`. Resume it with `bg`. The browser simulates the shell. The C version uses Unix processes.

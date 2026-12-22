@@ -212,7 +212,7 @@ function CameraRig({ active, refs, reduceMotion }: { active: SpotId | null; refs
 
 // Renders the scene at low resolution with depth and normal edge highlights,
 // then scales it up without smoothing.
-function PixelPass() {
+export function PixelPass() {
   const { gl, scene, camera, size, viewport } = useThree();
   // One art pixel is 2 CSS px on desktop and 1.5 on phones, at any screen density.
   const pixelSize = Math.max(1, Math.round((size.width <= 720 ? 1.5 : 2) * viewport.dpr));

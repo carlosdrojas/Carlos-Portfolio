@@ -1,0 +1,7 @@
+## Matching filenames to tracks
+
+A track list copied from an image rarely matches the exact filenames on disk. Fuzzy matching lets the app associate the two before it writes track numbers and artwork.
+
+<Diagram nodes={[["Track list", "OCR or pasted text", "Match"], ["Desktop app", "Compare filenames to track names", "Write"], ["FFmpeg", "Convert and embed metadata"]]} caption="Functional overview." />
+
+Two songs with nearly identical titles are a case worth checking manually before a batch conversion.
