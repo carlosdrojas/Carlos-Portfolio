@@ -14,7 +14,7 @@ const link = 'text-sm font-semibold text-[#2F6470] underline underline-offset-4 
 export function ProjectsPanel({ onOpen }: { onOpen: (id: SpotId) => void }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-      {projects.map((p) => (
+      {projects.filter((p) => !p.partOf).map((p) => (
         <article key={p.id} className="flex flex-col gap-2">
           {p.image && <Image src={p.image} alt="" width={480} height={360} className="w-full aspect-[4/3] object-cover bg-[#EDE9E0] border-2 border-[#1D2127]" />}
           <h3 className="font-pixel text-lg leading-tight">{p.title}</h3>

@@ -16,6 +16,8 @@ export interface Project {
   categories: ProjectCategory[];
   // Hand-picked order on the homepage. The first LEAD_COUNT get large cards. Projects without one go last.
   order?: number;
+  // Slug of the page that groups this one. Grouped projects only show on the homepage under Reports or in a search.
+  partOf?: string;
   // One-line version of the description for compact cards.
   summary: string;
   // Small context line above the title, e.g. the event or course.
@@ -138,6 +140,7 @@ export const projects: Project[] = [
     tags: ["Python", "Pygame", "PyOpenAL", "YOLOv8", "AI2-THOR"],
     note: "Team of four · ECE 460J. My commits cover route following and re-routing in the 3D demo, plus Mac support. The repository belongs to a teammate.",
     githubUrl: "https://github.com/marwanleb/Pathsong",
+    liveUrl: "https://deploy-azure-sigma.vercel.app",
     videoUrl: "https://youtu.be/jcd2gCReXcY",
   },
   {
@@ -278,6 +281,7 @@ export const projects: Project[] = [
   {
     id: 28,
     slug: "motor-control",
+    partOf: "ece-445l",
     order: 9,
     report: true,
     title: "Robot motor speed controller",
@@ -312,6 +316,7 @@ export const projects: Project[] = [
   {
     id: 24,
     slug: "signal-generator",
+    partOf: "ece-445l",
     report: true,
     order: 11,
     title: "Signal generator PCB",
@@ -391,6 +396,7 @@ export const projects: Project[] = [
   {
     id: 30,
     slug: "music-player",
+    partOf: "ece-445l",
     order: 12,
     report: true,
     title: "Two-voice music player",
@@ -404,6 +410,7 @@ export const projects: Project[] = [
   {
     id: 31,
     slug: "adc-noise",
+    partOf: "ece-445l",
     order: 17,
     report: true,
     title: "ADC noise and averaging",
@@ -413,5 +420,17 @@ export const projects: Project[] = [
     description: "I measured the noise on a microcontroller’s analog input three ways, then measured how much averaging helped and what it cost in time.",
     note: "Team of two · ECE 445L, with Jason Juarez. Code kept private per course policy.",
     image: "/ink/labs/adc-card.svg",
+  },
+  {
+    id: 32,
+    slug: "ece-445l",
+    order: 9,
+    title: "ECE 445L embedded labs",
+    categories: ["hardware", "systems"],
+    tags: ["MSPM0", "C", "KiCad", "Python"],
+    summary: "Noise tests, a music player, a signal generator board and motor control, each with its own report.",
+    description: "UT Austin’s embedded systems lab course, fall 2026. The labs go from measuring a single input to designing two circuit boards for a finished machine.",
+    note: "Code kept private per course policy.",
+    image: "/models/pcb/siggen.webp",
   },
 ];

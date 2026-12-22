@@ -98,6 +98,7 @@ function anchor(text: string) {
 
 export default async function Report(props: Props) {
   const project = await findProject(props);
+  const group = projects.find((p) => p.slug === project.partOf);
   // Only reviewed, local MDX files from the static project catalog are executable.
   const source = await readFile(path.join(process.cwd(), 'content/projects', project.slug + '.mdx'), 'utf8');
   const sections = Array.from(source.matchAll(/^## (.+)$/gm), (m) => m[1]);
@@ -119,7 +120,12 @@ export default async function Report(props: Props) {
             <h1>{project.title}</h1>
             <div className="report-author">
               Carlos Rojas ·{' '}
-{REPORT_LABELS[project.slug] ?? (project.report ? 'Engineering report' : 'Project notes')}
+              {group && (
+                <>
+                  Part of <a href={`/projects/${group.slug}`}>{group.title}</a> ·{' '}
+                </>
+              )}
+              {REPORT_LABELS[project.slug] ?? (project.report ? 'Engineering report' : 'Project notes')}
             </div>
             <p>{project.summary}</p>
             <Technologies items={project.tags} />
