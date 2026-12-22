@@ -1,0 +1,13 @@
+## How a change reaches production
+
+Debatable's existing app ran on Netlify. I planned a staged move so new routes could go to AWS while the old ones kept working, then built the AWS side for the 2.0 demo.
+
+A deployment needed a way to tell whether the expected version had actually started. The pipeline updates the database, rolls out the new version, then checks a version endpoint until it reports the right commit. There are 21 tests on the infrastructure code.
+
+<Diagram nodes={[["GitHub Actions", "Test infrastructure changes", "OIDC"], ["AWS deployment", "Run migrations and update Fargate", "Check"], ["Version endpoint", "Confirm the running revision"]]} caption="Functional overview. Internal network details are left out." />
+
+## Practicing a bad release
+
+I ran two rollback drills on October 29, 2026.
+
+<Results columns={["Drill","Result"]} rows={[["Automatic rollback of a failing release","Tripped at 177 s, finished at 263 s"],["Version checks during that drill","25 of 25 succeeded"],["Manual rollback to the previous version","201 s"]]} caption="These cover bad releases. I didn't run the database failover or restore drills." />

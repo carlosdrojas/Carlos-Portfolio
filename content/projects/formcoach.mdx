@@ -1,0 +1,9 @@
+## From frames to a jump
+
+A knee angle by itself doesn’t tell you whether the person is loading for a jump or absorbing a landing. I used a state machine to keep the phase alongside each frame.
+
+<Diagram nodes={[["Video frame", "Pose landmarks in the browser", "Joints"], ["Phase tracking", "Identify load, takeoff and landing", "Rep"], ["Feedback", "Replay joint motion and compare reps"]]} caption="Functional overview." />
+
+## Measurement limits
+
+The replay lets the user check whether the skeleton followed their body. Camera placement and missing landmarks can change the estimates. I don’t have a force-plate comparison for jump height.

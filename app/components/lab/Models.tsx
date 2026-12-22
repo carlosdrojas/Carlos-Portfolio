@@ -40,7 +40,7 @@ export function Room() {
 /* ---------- pegboard with pinned project photos ---------- */
 
 const PIN_COLORS = ['#D94A3D', '#2F6FEB', '#E8C547', '#2E9E5B', '#D94A3D', '#2F6FEB'];
-const PINNED = projects.slice(0, 6);
+const PINNED = projects.filter((p): p is typeof p & { image: string } => !!p.image).slice(0, 6);
 // Small copies in /public/lab/thumbs keep the pegboard light (the originals are up to 3 MB).
 const thumb = (src: string) => `/lab/thumbs/${src.replace(/^\//, '').replace(/\.\w+$/, '')}.jpg`;
 // Snapshots from the classic site's hero, taped into the gaps between projects.
@@ -298,7 +298,8 @@ export function Oscilloscope() {
 
 /* ---------- breadboard with a blinking LED ---------- */
 
-export function Breadboard() {
+// Light range and strength ignore a parent's scale, so a shrunken breadboard passes its scale in.
+export function Breadboard({ worldScale = 1 }: { worldScale?: number }) {
   const led = useRef<THREE.MeshBasicMaterial>(null);
   const glow = useRef<THREE.PointLight>(null);
   const holes = useCanvasTexture(128, 45, (g) => {
@@ -321,7 +322,7 @@ export function Breadboard() {
   useFrame((state) => {
     const on = Math.floor(state.clock.elapsedTime / 0.7) % 2 === 0;
     if (led.current) led.current.color.set(on ? '#FF4A3D' : '#5A1512');
-    if (glow.current) glow.current.intensity = on ? 0.8 : 0;
+    if (glow.current) glow.current.intensity = (on ? 0.8 : 0) * worldScale ** 2;
   });
 
   return (
@@ -345,7 +346,7 @@ export function Breadboard() {
         <sphereGeometry args={[0.03, 10, 8]} />
         <meshBasicMaterial ref={led} color="#FF4A3D" toneMapped={false} />
       </mesh>
-      <pointLight ref={glow} color="#FF3B30" intensity={0.8} distance={0.9} position={[0.42, 0.2, 0.06]} />
+      <pointLight ref={glow} color="#FF3B30" intensity={0.8 * worldScale ** 2} distance={0.9 * worldScale} position={[0.42, 0.2, 0.06]} />
     </group>
   );
 }
@@ -794,7 +795,7 @@ function useLathe(profile: [number, number][]) {
   return geometry;
 }
 
-function MonsterCan({ position, rotation, lying = false }: { position: [number, number, number]; rotation: [number, number, number]; lying?: boolean }) {
+export function MonsterCan({ position, rotation, lying = false }: { position: [number, number, number]; rotation: [number, number, number]; lying?: boolean }) {
   // The label wraps once around the body. Its front (the claw) sits at the
   // canvas center, which lands on the can's local -z side, so the body spins to
   // face the viewer when standing, or face-up when the can lies on its side.

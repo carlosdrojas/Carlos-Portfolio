@@ -17,13 +17,15 @@ export const experiences: Experience[] = [
     id: 4,
     title: "Software Engineer",
     company: "Debatable",
-    duration: "October 2026 - Present",
-    description: "Spearheaded Debatable 2.0, defining the spec and building the AWS platform to migrate a live product with 5,000+ users off Netlify.",
-    technologies: ["AWS CDK", "AWS Fargate", "Application Load Balancer", "GitHub Actions", "OpenID Connect"],
+    logo: "/ink/debatable.png",
+    location: "Austin, TX",
+    duration: "September 2026 - November 2026",
+    description: "Designed and built the AWS platform for Debatable 2.0, the next version of a live video-debate app. The existing app had 5,000+ users, including guests.",
+    technologies: ["AWS CDK", "AWS Fargate", "PostgreSQL", "GitHub Actions", "OpenID Connect"],
     achievements: [
-      "Built the AWS CDK stack on Fargate behind an internal Application Load Balancer, with 21 infrastructure tests running in CI on every pull request",
-      "Migrated Debatable from Netlify to AWS, cutting monthly hosting costs from $340 to $120 (about 65%)",
-      "Set up CI/CD with GitHub Actions OpenID Connect, a migration step on the new image, and a /v1/version verification gate, cutting deploy time from 12 to 4 minutes"
+      "Wrote the design doc for a staged move to AWS, covering architecture, Postgres, security and a demo plan",
+      "Built the infrastructure as code with 21 automated tests",
+      "Set up releases that update the database, deploy, and confirm the new version is live. In a drill, rolling back took 201 seconds and the site stayed up"
     ],
     type: "work"
   },
@@ -33,27 +35,30 @@ export const experiences: Experience[] = [
     company: "Amazon",
     logo: "/AmazonLogo.png",
     location: "Seattle, WA",
-    duration: "May 2026 - Present",
-    description: "Working on the Devices team under Amazon Photos curation, building automated systems that serve millions of customers.",
-    technologies: ["Java", "AWS Lambda", "Amazon S3", "AWS CDK", "DynamoDB"],
+    duration: "May 2026 - August 2026",
+    description: "Designed and shipped an automated greeting-card system for Amazon Photos that turns a customer's labeled loved ones into personalized videos. It reached production behind a feature flag, on for internal test accounts only.",
+    technologies: ["Python", "Java", "AWS Lambda", "Amazon SQS", "Amazon S3", "AWS CDK"],
     achievements: [
-      "Designed and implemented an automated greeting card generation system serving 20%+ of Amazon Photos customers who have labeled loved ones, replacing a manual process with a scalable, rules-based pipeline",
-      "Built automated customer eligibility identification using face clusters, relationship labels, and household classification to determine greeting card recipients across 8+ occasion types (birthdays, holidays, anniversaries)"
+      "Got two occasions, Valentine's Day and birthdays, working end to end",
+      "Owned the full stack across 8 Python and Java packages: photo-selection logic, infrastructure and storage",
+      "Designed release controls that keep the feature off except for approved accounts",
+      "Drove a design doc through 2 review rounds and about 70 comment threads, changing 3 architecture decisions"
     ],
     type: "internship"
   },
   {
     id: 2,
-    title: "Cybersecurity Intern",
-    company: "UT RSOC",
+    title: "Software Engineering Intern, Cybersecurity",
+    company: "Texas Information Security Office",
+    shortCompany: "ISO",
     logo: "/ISOEmblem--White.png",
     location: "Austin, TX",
-    duration: "April 2025 - August 2025",
-    description: "Supported real-time security operations for the UT Austin network.",
-    technologies: ["Linux CLI", "Python", "Bash", "Network Protocols", "Splunk"],
+    duration: "March 2025 - August 2025",
+    description: "Built log-analysis tools and practiced incident response with UT Austin's security team.",
+    technologies: ["Python", "Bash", "Linux CLI", "Splunk", "Wireshark"],
     achievements: [
-      "Reduced incident triage time by 90% by automating log parsing scripts",
-      "Identified and escalated critical threats through Splunk searches and forensic analysis"
+      "Wrote Python tools and Linux scripts for log analysis, cutting investigation prep time by 40%",
+      "Investigated 10+ simulated security incidents using Splunk logs, Wireshark captures and HTTP requests"
     ],
     type: "internship"
   },
@@ -65,11 +70,12 @@ export const experiences: Experience[] = [
     logo: "/utsa.png",
     location: "San Antonio, TX",
     duration: "January 2024 - August 2024",
-    description: "Conducted reinforcement learning research to optimize autonomous agent navigation using MuJoCo physics environments and custom AI algorithms.",
-    technologies: ["Python", "MuJoCo", "Matplotlib", "Numpy", "Tensorboard/Tensorflow"],
+    description: "Ran the Half-Cheetah experiments for an event-triggered reinforcement learning method that learns when a controller should send a new command, cutting communication on resource-constrained systems.",
+    technologies: ["Python", "PyTorch", "Stable-Baselines3", "MuJoCo", "pandas", "Matplotlib", "TensorBoard"],
     achievements: [
-      "Trained models across 4 different environments while running 50+ parallel experiments daily, leveraging Python, NumPy, and Matplotlib for data analysis.",
-      "Collaborated with a team of 3 researchers to develop 5 novel algorithms in dynamic traffic simulations"
+      "Benchmarked event-triggered PPO (ATPPO) against standard PPO on MuJoCo Half-Cheetah using a modified Stable-Baselines3.",
+      "Ran 90+ training configurations from Bash, grid-searching learning rate, rollout length, minibatch size, and clip range around RL Zoo–tuned defaults.",
+      "Produced the Half-Cheetah reward and communication figures for an ACC 2025 paper: ATPPO stayed within ~10% of PPO's reward while skipping ~20% of control updates."
     ],
     type: "internship"
   },

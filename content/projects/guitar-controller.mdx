@@ -1,0 +1,7 @@
+## From a fret to a keypress
+
+I used USB HID so a fret press can appear as a standard input event. The control map can change without rewiring the fretboard.
+
+<Diagram nodes={[["Fretboard", "Mechanical switches", "GPIO"], ["RP2040", "Scan and map button states", "USB"], ["Host computer", "Receive HID input"]]} caption="Functional overview." />
+
+The hardware was debugged with a multimeter, logic analyzer and serial monitor. I don’t have an end-to-end latency trace.

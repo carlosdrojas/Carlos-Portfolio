@@ -1,0 +1,7 @@
+## Design review
+
+I included test points and a logic-analyzer header so I could compare SPI traffic with the analog output during bring-up.
+
+<Diagram nodes={[["Controller", "Send sample values", "SPI"], ["DAC", "Convert codes to voltages", "Analog"], ["Op-amp buffer", "Drive the output"]]} caption="Functional overview." />
+
+The electrical rules check returned no errors or warnings. Five footprint override findings remained in the layout check. I prepared fabrication files and checked enclosure fit with a cardboard mockup. I didn’t fabricate or characterize this board.

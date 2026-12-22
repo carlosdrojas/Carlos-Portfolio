@@ -1,0 +1,9 @@
+## When the speaker switched off
+
+The speaker driver produced a negative spike of about 4.4 V at turn-off. We added a 10 kΩ gate resistor, a 1N914 diode and a 1 µF capacitor. The trace settled into a clean 0 to 3 V square wave.
+
+<Diagram nodes={[["Timer interrupt", "Timekeeping and keypad scan", "State"], ["Main loop", "Update the display and sound output", "Drive"], ["Speaker stage", "MOSFET and protection network"]]} caption="Functional overview." />
+
+## Display timing
+
+I measured a 22 ms graphic update on PB13 with a logic analyzer. The timer fires every 0.5 ms, so I kept display drawing in the main loop. The Analog Discovery 2 measured 0.95 mV RMS noise on the 3.3 V rail.

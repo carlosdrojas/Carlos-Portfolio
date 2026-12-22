@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+import { RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
 // Four-step light ramp: flat bands of shade instead of smooth gradients, which is
@@ -22,12 +22,20 @@ export function getRamp() {
 // True while the pointer is over the hotspot that contains this material.
 export const HotContext = createContext(false);
 
+// 'pixel' is flat bands of shade. 'soft' is smooth, matte and round-edged.
+export type Look = 'pixel' | 'soft';
+export const LookContext = createContext<Look>('pixel');
+
 const HOT = new THREE.Color('#6B4A1A');
 const BLACK = new THREE.Color('#000000');
 
 export function Toon({ color, map, side }: { color: string; map?: THREE.Texture | null; side?: THREE.Side }) {
   const hot = useContext(HotContext);
+  const look = useContext(LookContext);
   const gradientMap = useMemo(getRamp, []);
+  if (look === 'soft') {
+    return <meshStandardMaterial color={color} map={map ?? null} side={side ?? THREE.FrontSide} roughness={0.85} emissive={hot ? HOT : BLACK} emissiveIntensity={hot ? 0.55 : 0} />;
+  }
   return (
     <meshToonMaterial
       color={color}
@@ -43,6 +51,15 @@ export function Toon({ color, map, side }: { color: string; map?: THREE.Texture 
 type Vec3 = [number, number, number];
 
 export function Box({ args, color, position, rotation, map, cast = true }: { args: Vec3; color: string; position?: Vec3; rotation?: Vec3; map?: THREE.Texture | null; cast?: boolean }) {
+  const look = useContext(LookContext);
+  // Rounded geometry has no usable texture coordinates, so mapped boxes stay square.
+  if (look === 'soft' && !map) {
+    return (
+      <RoundedBox args={args} radius={Math.min(0.03, Math.min(...args) * 0.42)} smoothness={3} position={position} rotation={rotation} castShadow={cast} receiveShadow>
+        <Toon color={color} />
+      </RoundedBox>
+    );
+  }
   return (
     <mesh position={position} rotation={rotation} castShadow={cast} receiveShadow>
       <boxGeometry args={args} />
@@ -129,16 +146,18 @@ export function useCanvasTexture(width: number, height: number, draw: Draw, inte
 export function ToonModel({ url, size, scale = 1, position, rotation }: { url: string; size?: number; scale?: number; position?: Vec3; rotation?: Vec3 }) {
   const { scene } = useGLTF(url);
   const hot = useContext(HotContext);
+  const look = useContext(LookContext);
   const { object, materials } = useMemo(() => {
     const root = scene.clone(true);
     const box = new THREE.Box3().setFromObject(root);
     const dims = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     if (size != null) root.position.set(-center.x, -box.min.y, -center.z);
-    const mats: THREE.MeshToonMaterial[] = [];
+    const mats: (THREE.MeshToonMaterial | THREE.MeshStandardMaterial)[] = [];
     const toToon = (m: THREE.Material) => {
       const src = m as THREE.MeshStandardMaterial;
-      const t = new THREE.MeshToonMaterial({ color: src.color ?? new THREE.Color('#ffffff'), map: src.map ?? null, gradientMap: getRamp() });
+      const base = { color: src.color ?? new THREE.Color('#ffffff'), map: src.map ?? null };
+      const t = look === 'soft' ? new THREE.MeshStandardMaterial({ ...base, roughness: 0.85 }) : new THREE.MeshToonMaterial({ ...base, gradientMap: getRamp() });
       mats.push(t);
       return t;
     };
@@ -153,7 +172,7 @@ export function ToonModel({ url, size, scale = 1, position, rotation }: { url: s
     wrap.add(root);
     wrap.scale.setScalar(size != null ? size / Math.max(dims.x, dims.y, dims.z) : scale);
     return { object: wrap, materials: mats };
-  }, [scene, size, scale]);
+  }, [scene, size, scale, look]);
 
   useEffect(() => {
     materials.forEach((m) => {

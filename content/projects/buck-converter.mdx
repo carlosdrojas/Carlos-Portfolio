@@ -1,0 +1,9 @@
+## Power path
+
+The high-side and low-side gates needed complementary drive. We probed both gate signals before checking ripple through the current-sense path.
+
+<Diagram nodes={[["20 V input", "TPS2832 gate driver", "PWM"], ["Switching stage", "Two MOSFETs and a 100 \u00b5H inductor", "Filter"], ["Output", "About 5 V with shunt sensing"]]} caption="Functional overview." />
+
+## Scope checks
+
+<Results columns={["Check","Observation"]} rows={[["Gate outputs","Complementary drive at 50 kHz, 6 V amplitude"],["Sense path","Triangular inductor current ripple"],["Board access","16 test points for staged bring-up"]]} caption="The lab allowed a 50 kHz fallback. These captures don’t establish full-load efficiency or 100 kHz operation." />

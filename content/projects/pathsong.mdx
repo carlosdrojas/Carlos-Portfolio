@@ -1,0 +1,7 @@
+## What the listener hears
+
+I used stereo position for the direction of the target and chirp rate for distance. Moving closer changes the chirp even if the target is directly ahead.
+
+<Diagram nodes={[["Agent pose", "Heading and distance to goal", "Cue"], ["Audio engine", "Pan the tone and vary chirp rate", "Input"], ["Trial log", "Record movement and timing"]]} caption="Functional overview." />
+
+The trial logger records movement throughout the run, so a route can be reviewed alongside the cue condition. The study setup alone doesn’t establish a benefit for participants.
