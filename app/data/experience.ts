@@ -18,13 +18,14 @@ export const experiences: Experience[] = [
     title: "Software Engineer",
     company: "Debatable",
     logo: "/ink/debatable.png",
+    location: "Austin, TX",
     duration: "September 2026 - November 2026",
-    description: "Spearheaded Debatable 2.0, defining the spec and building the AWS platform to migrate a live product with 5,000+ users off Netlify.",
-    technologies: ["AWS CDK", "AWS Fargate", "Application Load Balancer", "GitHub Actions", "OpenID Connect"],
+    description: "Designed and built the AWS platform for Debatable 2.0, the next version of a live video-debate app. The existing app had 5,000+ users, including guests.",
+    technologies: ["AWS CDK", "AWS Fargate", "PostgreSQL", "GitHub Actions", "OpenID Connect"],
     achievements: [
-      "Built the AWS CDK stack on Fargate behind an internal Application Load Balancer, with 21 infrastructure tests running in CI on every pull request",
-      "Migrated Debatable from Netlify to AWS, cutting monthly hosting costs from $340 to $120 (about 65%)",
-      "Set up CI/CD with GitHub Actions OpenID Connect, a migration step on the new image, and a /v1/version verification gate, cutting deploy time from 12 to 4 minutes"
+      "Wrote the design doc for a staged move to AWS, covering architecture, Postgres, security and a demo plan",
+      "Built the infrastructure as code with 21 automated tests",
+      "Set up releases that update the database, deploy, and confirm the new version is live. In a drill, rolling back took 201 seconds and the site stayed up"
     ],
     type: "work"
   },
@@ -35,26 +36,29 @@ export const experiences: Experience[] = [
     logo: "/AmazonLogo.png",
     location: "Seattle, WA",
     duration: "May 2026 - August 2026",
-    description: "Built a pipeline at Amazon Photos that turns photos of loved ones into birthday and Valentine’s Day videos, deployed for internal testing.",
-    technologies: ["Java", "AWS Lambda", "Amazon S3", "AWS CDK", "DynamoDB"],
+    description: "Designed and shipped an automated greeting-card system for Amazon Photos that turns a customer's labeled loved ones into personalized videos. It reached production behind a feature flag, on for internal test accounts only.",
+    technologies: ["Python", "Java", "AWS Lambda", "Amazon SQS", "Amazon S3", "AWS CDK"],
     achievements: [
-      "Designed and implemented an automated greeting generation system, replacing a manual process with a rules-based pipeline",
-      "Built automated customer eligibility identification using face clusters, relationship labels, and household classification to determine greeting card recipients across 8+ occasion types (birthdays, holidays, anniversaries)"
+      "Got two occasions, Valentine's Day and birthdays, working end to end",
+      "Owned the full stack across 8 Python and Java packages: photo-selection logic, infrastructure and storage",
+      "Designed release controls that keep the feature off except for approved accounts",
+      "Drove a design doc through 2 review rounds and about 70 comment threads, changing 3 architecture decisions"
     ],
     type: "internship"
   },
   {
     id: 2,
-    title: "Cybersecurity Intern",
-    company: "UT RSOC",
+    title: "Software Engineering Intern, Cybersecurity",
+    company: "Texas Information Security Office",
+    shortCompany: "ISO",
     logo: "/ISOEmblem--White.png",
     location: "Austin, TX",
-    duration: "April 2025 - August 2025",
-    description: "Supported real-time security operations for the UT Austin network.",
-    technologies: ["Linux CLI", "Python", "Bash", "Network Protocols", "Splunk"],
+    duration: "March 2025 - August 2025",
+    description: "Built log-analysis tools and practiced incident response with UT Austin's security team.",
+    technologies: ["Python", "Bash", "Linux CLI", "Splunk", "Wireshark"],
     achievements: [
-      "Automated log parsing scripts to speed up incident triage",
-      "Identified and escalated critical threats through Splunk searches and forensic analysis"
+      "Wrote Python tools and Linux scripts for log analysis, cutting investigation prep time by 40%",
+      "Investigated 10+ simulated security incidents using Splunk logs, Wireshark captures and HTTP requests"
     ],
     type: "internship"
   },

@@ -7,6 +7,7 @@ const colors: Record<string, string> = {
   'AWS Fargate': 'gold',
   Fargate: 'gold',
   'Amazon S3': 'gold',
+  'Amazon SQS': 'gold',
   'Power Electronics': 'gold',
   'C++17': 'violet',
   'C++23': 'violet',

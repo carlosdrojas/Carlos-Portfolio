@@ -211,13 +211,13 @@ html:has(.classic) {
   background: white;
   border: 1px solid #eee;
 }
-.job-logo[data-company='UT RSOC'] {
+.job-logo[data-company='Texas Information Security Office'] {
   background: #b94d12;
 }
 .job-logo[data-company='Debatable'] {
   outline: 1px solid var(--rule);
 }
-.job-logo:is([data-company='Amazon'], [data-company='UT RSOC']) img {
+.job-logo:is([data-company='Amazon'], [data-company='Texas Information Security Office']) img {
   width: 76%;
 }
 .ink-job p {

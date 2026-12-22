@@ -22,8 +22,8 @@ export default function Hero() {
           I’m from Laredo, Texas. I study electrical and computer engineering at <strong>UT Austin</strong>.
         </p>
         <p>
-          Last summer I worked on <a href="#amazon">Amazon Photos</a> in Seattle. This fall I moved a live
-          product to AWS at <a href="#experience">Debatable</a>.
+          Last summer I worked on <a href="#amazon">Amazon Photos</a> in Seattle. This fall I built the AWS
+          platform for the next version of <a href="#experience">Debatable</a>.
         </p>
         <p>
           Hiring? The{' '}

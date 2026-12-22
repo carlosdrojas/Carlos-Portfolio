@@ -5,20 +5,21 @@ import { experiences } from '../../data/experience';
 const highlights: Record<number, React.ReactNode> = {
   4: (
     <>
-      I moved a debate platform with <strong>5,000+ users</strong> to AWS. Monthly hosting dropped from{' '}
-      <strong>$340 to $120</strong> and deployments went from 12 minutes to 4.
+      I designed and built the AWS platform for Debatable 2.0, the next version of a live video-debate app. In a
+      release drill, I rolled back to the previous version in <strong>201 seconds</strong> with the site still up.
     </>
   ),
   3: (
     <>
-      At Amazon Photos I built a way to turn photos of loved ones into birthday and Valentine’s Day videos. We
-      deployed it for internal testing.
+      I built a system for Amazon Photos that turns pictures of a customer’s loved ones into birthday and
+      Valentine’s Day videos. It reached <strong>production</strong> behind a feature flag, turned on for internal
+      test accounts.
     </>
   ),
   2: (
     <>
-      I automated parts of incident triage with Python and Bash, helping analysts investigate security events
-      across the university network.
+      I wrote Python and Linux tools for log analysis that cut investigation prep time by <strong>40%</strong>, and
+      worked through more than 10 simulated security incidents.
     </>
   ),
   1: (
@@ -40,12 +41,12 @@ export default function Experience() {
           </div>
           <div>
             <div className="ink-row">
-              <h3>{job.id === 2 ? 'UT Austin' : job.company}</h3>
+              <h3>{job.company}</h3>
               <small>{job.duration}</small>
             </div>
             <div className="job-role">
               {job.title}
-              {job.id === 2 ? ', Regional Security Operations Center' : job.location && ', ' + job.location}
+              {job.location && ', ' + job.location}
             </div>
             <p>{highlights[job.id] ?? job.description}</p>
             {job.technologies && <Technologies items={job.technologies} />}
