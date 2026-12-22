@@ -264,9 +264,9 @@ export const projects: Project[] = [
     title: "Debatable 2.0",
     categories: ["apps", "systems"],
     tags: ["AWS CDK", "Fargate", "GitHub Actions"],
-    summary: "Moving a live debate platform from Netlify to AWS.",
-    description: "I built the deployment infrastructure and migration workflow. Monthly hosting costs fell from $340 to $120, and deployment time went from 12 minutes to 4.",
-    note: "Team project · Platform engineering",
+    summary: "The AWS platform for the next version of a live debate app.",
+    description: "I planned a staged move from Netlify to AWS, then built the infrastructure and release pipeline for the 2.0 demo.",
+    note: "Team of three · I owned the platform. Contract ended November 2026.",
   },
   {
     id: 22,
