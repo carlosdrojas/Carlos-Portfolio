@@ -41,6 +41,7 @@ export function Room() {
 
 const PIN_COLORS = ['#D94A3D', '#2F6FEB', '#E8C547', '#2E9E5B', '#D94A3D', '#2F6FEB'];
 const PINNED = projects.filter((p): p is typeof p & { image: string } => !!p.image).slice(0, 6);
+// Every pinned image needs a small copy in /public/lab/thumbs, or the whole 3D scene fails to load.
 // Small copies in /public/lab/thumbs keep the pegboard light (the originals are up to 3 MB).
 const thumb = (src: string) => `/lab/thumbs/${src.replace(/^\//, '').replace(/\.\w+$/, '')}.jpg`;
 // Snapshots from the classic site's hero, taped into the gaps between projects.
