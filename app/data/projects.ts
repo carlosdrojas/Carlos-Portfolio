@@ -14,13 +14,15 @@ export interface Project {
   note?: string;
   // Filters on the classic page's work section.
   categories: ProjectCategory[];
-  // Projects with a long-form Classic writeup.
-  writeupOrder?: number;
+  // Hand-picked order on the homepage. The first LEAD_COUNT get large cards. Projects without one go last.
+  order?: number;
   // One-line version of the description for compact cards.
   summary: string;
   // Small context line above the title, e.g. the event or course.
   kicker?: string;
 }
+
+export const LEAD_COUNT = 6;
 
 export type ProjectCategory = 'systems' | 'hardware' | 'ml' | 'apps';
 
@@ -28,6 +30,7 @@ export const projects: Project[] = [
   {
     id: 11,
     slug: "arca",
+    order: 2,
     report: true,
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
     kicker: "Base Power × AITX Hackathon · Team of 3",
@@ -43,11 +46,12 @@ export const projects: Project[] = [
   {
     id: 12,
     slug: "fleetflight",
+    order: 3,
     report: true,
     summary: "Model checker for battery firmware: 1.29M states in about 38 s, with 3D replay.",
     categories: ['systems', 'apps'],
     title: "FleetFlight",
-    description: "Pre-release verification for distributed battery firmware. A bounded model checker explores every allowed ordering of faults and messages across a BMS, hub, and inverter, returns the shortest failing sequence for each violated safety invariant, replays it deterministically, and generates a pytest regression. A full check covers 1.29 million states in about 36 seconds. Includes a CLI, a React dashboard, a CI gate, and a three.js 3D replay of each counterexample.",
+    description: "Pre-release verification for distributed battery firmware. A bounded model checker explores every allowed ordering of faults and messages across a BMS, hub, and inverter, returns the shortest failing sequence for each violated safety invariant, replays it deterministically, and generates a pytest regression. A full check covers 1.29 million states in about 38 seconds. Includes a CLI, a React dashboard, a CI gate, and a three.js 3D replay of each counterexample.",
     image: "/fleetflight.jpg",
     tags: ["Python", "React", "TypeScript", "three.js"],
     note: "Solo. The hosted site shows a snapshot of a real check run; replays run live.",
@@ -57,7 +61,9 @@ export const projects: Project[] = [
   {
     id: 16,
     slug: "fantasy-gm",
-    summary: "Lineup optimizer, trade finder, and playoff odds from 5,000 simulated seasons.",
+    report: true,
+    order: 5,
+    summary: "Finds the best lineup, fair trades and your playoff odds from 5,000 simulated seasons.",
     categories: ['apps', 'ml'],
     title: "Fantasy GM",
     description: "A general manager for ESPN fantasy football leagues. It syncs leagues through ESPN's API into a history store behind FastAPI, and a Next.js dashboard shows power rankings with all-play records and luck, an exact lineup optimizer (solved as an assignment problem, so FLEX slots fill correctly), waiver pickups, a trade finder that searches every 1-for-1 to 2-for-2 deal, and playoff odds from 5,000 simulated seasons that re-run for any trade you're weighing. Includes multi-user sign-in, encrypted ESPN cookies, and a Claude assistant with read-only tools. It never changes your team.",
@@ -70,6 +76,7 @@ export const projects: Project[] = [
   {
     id: 1,
     slug: "formcoach",
+    order: 15,
     summary: "Jump-form analysis with MediaPipe Pose, entirely in the browser.",
     categories: ['ml', 'apps'],
     title: "FormCoach",
@@ -82,6 +89,7 @@ export const projects: Project[] = [
   {
     id: 2,
     slug: "yash-shell",
+    order: 20,
     summary: "Unix shell in C: pipes, redirection, job control.",
     categories: ['systems'],
     title: "Yash Shell",
@@ -93,6 +101,7 @@ export const projects: Project[] = [
   {
     id: 13,
     slug: "buck-converter",
+    order: 13,
     summary: "A custom two-layer board that steps 20 V down to about 5 V.",
     kicker: "ECE 302 · Team of 2",
     categories: ['hardware'],
@@ -105,8 +114,8 @@ export const projects: Project[] = [
   {
     id: 17,
     slug: "you-tee",
+    order: 6,
     report: true,
-    writeupOrder: 4,
     summary: "UT Austin schedule planner: every conflict-free combination of sections, from 11,473 real Spring 2027 sections.",
     categories: ['apps', 'systems'],
     title: "You Tee Course Planner",
@@ -119,18 +128,24 @@ export const projects: Project[] = [
   {
     id: 10,
     slug: "pathsong",
+    report: true,
+    order: 10,
     summary: "Navigation by directional sound, tested across 11 audio conditions.",
     categories: ['ml'],
     title: "PathSong",
     description: "A first-person navigation simulator for visually impaired users that guides an agent through a room using only directional audio cues — a sub-bass bearing tone that pans left/right to indicate heading, and a proximity chirp that speeds up as the target approaches. Supports a full 24-trial participant study logging per-frame telemetry at ~60 Hz, testing 11 audio conditions across 1D and 8×8 m 2D environments. Extended with AI2-THOR 3D navigation and live YOLOv8 object detection. (ECE 460J — Spring 2026)",
     image: "/pathsong.png",
     tags: ["Python", "Pygame", "PyOpenAL", "YOLOv8", "AI2-THOR"],
+    note: "Team of four · ECE 460J. My commits cover route following and re-routing in the 3D demo, plus Mac support. The repository belongs to a teammate.",
+    githubUrl: "https://github.com/marwanleb/Pathsong",
     videoUrl: "https://youtu.be/jcd2gCReXcY",
   },
   {
     id: 14,
     slug: "alarm-clock",
-    summary: "An MSPM0 alarm clock that you can silence with a wave.",
+    report: true,
+    order: 8,
+    summary: "An alarm clock you can silence with a wave, or set from your phone over Wi-Fi.",
     categories: ['hardware'],
     title: "Embedded Alarm Clock",
     description: "A stand-alone alarm clock on a TI MSPM0G3507: an ST7735R LCD with analog and digital faces, a 20-key matrix keypad, a MOSFET-driven beep speaker, a DAC-to-amplifier path that plays song clips from flash, a thermistor temperature readout, and an IR sensor that silences the alarm with a wave. A 2 kHz timer interrupt handles timekeeping, keypad scanning, and the speaker, while all LCD work stays in the main loop. Measured 0.95 mV RMS noise on the 3.3 V rail and 22 ms LCD update latency, and added a gate resistor, diode, and capacitor to remove a ~4.4 V turn-off spike at the speaker driver.",
@@ -141,18 +156,19 @@ export const projects: Project[] = [
   {
     id: 5,
     slug: "space-invaders",
-    summary: "A custom PCB arcade game built in C and assembly.",
+    order: 14,
+    summary: "A handheld arcade game in C on our own circuit board.",
     categories: ['hardware'],
     title: "Space Invaders Clone",
-    description: "A fully playable Space Invaders game implemented in C and Assembly on the MSPM0 microcontroller, featuring a custom PCB and state-driven game logic.",
+    description: "A playable Space Invaders game written in C on the MSPM0 microcontroller, running on a circuit board a teammate and I designed.",
     image: "/models/pcb/invaders.webp",
-    tags: ["C", "Assembly"],
-    // githubUrl: "https://github.com/username/task-manager",
-    // liveUrl: s"https://fastweb-phi.vercel.app/"
+    tags: ["C", "MSPM0", "KiCad"],
+    note: "Team of two · ECE 319K and PCB Camp.",
   },
   {
     id: 15,
     slug: "pintos",
+    order: 16,
     summary: "System calls, process synchronization and file descriptors on x86.",
     categories: ['systems'],
     title: "PintOS Kernel",
@@ -235,6 +251,7 @@ export const projects: Project[] = [
   {
     id: 18,
     slug: "ping-pong-machine",
+    order: 1,
     report: true,
     title: "Ping-pong practice machine",
     categories: ["hardware"],
@@ -242,12 +259,12 @@ export const projects: Project[] = [
     summary: "A tabletop launcher tracks the player, aims for the other side and counts returns.",
     description: "Two custom boards coordinate a 30-second drill over UART. The launcher feeds a ball every 2.5 seconds. A second board reads infrared sensors, tracks time and drives the display. I designed the first PCB revision, soldered both boards and led bring-up. My firmware work covered the round controls, display and board link.",
     note: "Team of four · ECE 445L. Teammates handled the launcher mechanics, aiming, player sensing, feeding and scoring.",
-    writeupOrder: 1,
     image: "/models/pcb/pingpong.webp",
   },
   {
     id: 19,
     slug: "fleetbus",
+    order: 4,
     report: true,
     title: "FleetBus",
     categories: ["systems", "hardware"],
@@ -256,25 +273,25 @@ export const projects: Project[] = [
     description: "I built a battery monitor and a body controller using two TI LaunchPads. The monitor samples simulated pack voltage and temperature. The body controller drives lights, a servo and a display. I tested heartbeat loss, recovery and bus faults on the bench with an Analog Discovery 2.",
     note: "Solo · 500 kbit/s diode bus on the bench.",
     githubUrl: "https://github.com/carlosdrojas/fleetbus",
-    writeupOrder: 2,
     image: "/ink/fleetbus.svg",
   },
   {
     id: 28,
     slug: "motor-control",
+    order: 9,
     report: true,
-    title: "Motor speed control",
+    title: "Robot motor speed controller",
     categories: ["hardware", "systems"],
     tags: ["Python", "PI control", "C", "MSPM0"],
-    summary: "Step-response tests on two DC motors, run and scored by a Python script.",
-    description: "I built the command interface, logging and Python test scripts for a two-motor speed controller. The scripts set the gains, step the speed, save the raw data and compute rise time, settling time and overshoot.",
+    summary: "Keeps a robot’s two wheels at the speed you ask for. A Python script tests how quickly they get there.",
+    description: "A small two-wheeled robot measures its own wheel speed and corrects the motor power 100 times a second. I built the command interface, logging and Python test scripts. The scripts set the gains, step the speed, save the raw data and compute rise time, settling time and overshoot.",
     note: "Team of four · ECE 445L. Teammates wrote the first motor driver, encoder driver and controller.",
-    writeupOrder: 3,
     image: "/ink/motor/step.webp",
   },
   {
     id: 25,
     slug: "debatable",
+    order: 19,
     title: "Debatable 2.0",
     categories: ["apps", "systems"],
     tags: ["AWS CDK", "Fargate", "GitHub Actions"],
@@ -295,10 +312,13 @@ export const projects: Project[] = [
   {
     id: 24,
     slug: "signal-generator",
+    report: true,
+    order: 11,
     title: "Signal generator PCB",
     categories: ["hardware"],
     tags: ["KiCad", "SPI", "DAC"],
-    summary: "Design only. A battery-powered signal generator laid out for fabrication.",
+    image: "/models/pcb/siggen.webp",
+    summary: "A battery-powered signal generator, laid out and ready to order. Not built yet.",
     description: "I laid out a signal generator around an SPI DAC and an op-amp buffer, with a small display, buttons, a potentiometer and test points for a logic analyzer. The design includes power and heartbeat indicators.",
     note: "Design only · Fabrication files prepared. No hardware measurements.",
   },
@@ -325,6 +345,8 @@ export const projects: Project[] = [
   {
     id: 23,
     slug: "ece-319k",
+    report: true,
+    order: 18,
     title: "ECE 319K lab series",
     categories: ["hardware", "systems"],
     tags: ["ARM", "Assembly", "C", "MSPM0"],
@@ -352,5 +374,44 @@ export const projects: Project[] = [
     summary: "A prototype for turning uploaded documents into study materials.",
     description: "The proposed workflow separates document ingestion from background work on summaries, flashcards and audio. The end-to-end flow has not been verified.",
     note: "Prototype · Unverified",
+  },
+  {
+    id: 29,
+    slug: "acoustic-modem",
+    order: 7,
+    report: true,
+    title: "Robot driven by sound",
+    categories: ["hardware", "systems"],
+    tags: ["MSPM0", "FSK", "DFT", "C"],
+    summary: "A joystick plays tones through a speaker. A robot across the room hears them and drives.",
+    description: "A one-way link between two microcontrollers that uses only sound. Each joystick command becomes ten tones with a start bit and parity. The robot samples a microphone, tells the two tones apart with a DFT and passes the command to its motor controller.",
+    note: "Team of four · ECE 445L. My commits cover the receiver, the robot commands and the measurement scripts. A teammate wrote the transmitter. Code kept private per course policy.",
+    image: "/ink/labs/modem-card.webp",
+  },
+  {
+    id: 30,
+    slug: "music-player",
+    order: 12,
+    report: true,
+    title: "Two-voice music player",
+    categories: ["hardware"],
+    tags: ["MSPM0", "SPI DAC", "Interrupts", "C"],
+    summary: "Melody and bass from one 12-bit DAC, using 7.9% of the processor.",
+    description: "A microcontroller plays a song with melody and bass at the same time. Three interrupts step through the notes, shape their volume and send samples to a DAC and speaker amplifier. Four instrument sounds can be switched while it plays.",
+    note: "Team of two · ECE 445L, with Jason Juarez. Code kept private per course policy.",
+    image: "/ink/labs/music-card.webp",
+  },
+  {
+    id: 31,
+    slug: "adc-noise",
+    order: 17,
+    report: true,
+    title: "ADC noise and averaging",
+    categories: ["hardware"],
+    tags: ["MSPM0", "ADC", "Oscilloscope", "Statistics"],
+    summary: "How many bits of a 12-bit converter are real? Averaging 64 samples took it from 6.9 to 8.9.",
+    description: "I measured the noise on a microcontroller’s analog input three ways, then measured how much averaging helped and what it cost in time.",
+    note: "Team of two · ECE 445L, with Jason Juarez. Code kept private per course policy.",
+    image: "/ink/labs/adc-card.svg",
   },
 ];

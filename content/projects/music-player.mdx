@@ -1,0 +1,64 @@
+## Summary
+
+<Facts items={[
+  ["What it does","Plays a 62-second song with melody and bass together, in four instrument sounds"],
+  ["Hardware","MSPM0G3507 at 80 MHz, 12-bit SPI DAC, MC34119 speaker amplifier"],
+  ["DAC accuracy","Within 7 mV of ideal at all eight test points"],
+  ["Processor use","7.9% across three interrupts"],
+  ["Timing jitter","4.85 µs, with a clear cause and a clear fix"],
+  ["Team","Two people, with Jason Juarez"]
+]} />
+
+## Architecture
+
+<Graph name="music-flow" />
+
+Each instrument is one 64-point wave plus a volume shape: how fast a note rises, falls and fades. The shape is set in milliseconds, so a high note and a low note fade the same way.
+
+<Photo src="/ink/labs/music-envelope.webp" alt="Oscilloscope capture of notes that swell and pinch to almost nothing between each other" caption="The DAC output during the song. Each note fades out before the next one starts." />
+
+## Is the DAC accurate?
+
+<Results columns={["Code","Ideal","Measured","Error"]} rows={[
+  ["0","0.000 V","0.004 V","+4 mV"],
+  ["512","0.335 V","0.340 V","+5 mV"],
+  ["1024","0.670 V","0.676 V","+6 mV"],
+  ["1536","1.005 V","1.012 V","+7 mV"],
+  ["2048","1.340 V","1.347 V","+7 mV"],
+  ["2560","1.675 V","1.681 V","+6 mV"],
+  ["3072","2.010 V","2.017 V","+7 mV"],
+  ["4095","2.679 V","2.672 V","−7 mV"]
+]} caption="Voltmeter readings at eight fixed codes." />
+
+One step of this DAC is 0.65 mV, so 7 mV is about 11 steps. That’s fine for music. It would need calibration to be a voltage reference.
+
+## Does it all fit?
+
+<Results columns={["Interrupt","Longest run","Runs every","Share"]} rows={[
+  ["Melody","2.3 µs","45 µs","5.11%"],
+  ["Bass","1.9 µs","75 µs","2.53%"],
+  ["Sequencer","2.6 µs","1000 µs","0.26%"],
+  ["Total","","","7.90%"]
+]} caption="Timed with a logic analyzer on three spare pins." />
+
+<Photo src="/ink/labs/music-isr.webp" alt="Logic analyzer capture of three rows of pulses with different spacing" caption="Each pulse is one interrupt running. Melody and bass drift past each other and sometimes overlap." />
+
+## Where the jitter comes from
+
+Across 843,074 samples, the gap between melody samples varied by up to 388 clock cycles, or 4.85 µs.
+
+The melody and bass interrupts have the same priority, so neither can interrupt the other. When both are due, one waits. Their notes aren’t related, so the overlap changes all the time.
+
+The fix is to let hardware release each sample on a timer, so the software only has to finish early instead of exactly on time.
+
+## Power and noise
+
+<Results columns={["","Silent","Playing"]} rows={[
+  ["Current from 5 V","86 mA","155 mA"],
+  ["Ripple on 5 V","5.1 mV RMS","20.7 mV RMS"]
+]} caption="Bench supply and oscilloscope readings." />
+
+## Limits
+
+- On a steady 1 kHz tone, the scope reported a signal-to-noise ratio of 29.8 dB, or about 5 usable bits out of 12. It also warned that the input was out of range, so I’d repeat that one before trusting it.
+- The DAC can’t drive a speaker directly. One volt across 32 Ω needs about 31 mA, which is why the amplifier is there even though its voltage gain is only 1.

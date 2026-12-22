@@ -80,4 +80,20 @@ export const models: Record<string, ModelSpec> = {
       J2: 'Speaker',
     },
   },
+  siggen: {
+    board: true,
+    alt: 'Signal generator circuit board with rounded notches, four push buttons, a blue knob, test pins and two red lights',
+    caption: 'Exported from my KiCad layout. This board was designed but never built. The display plugs into the long header and isn’t shown.',
+    notes: {
+      U3: 'Microcontroller, MSPM0G3507',
+      dac1: 'AD5300 DAC, driven over SPI',
+      opamp1: 'AD8542 op-amp, which buffers the output',
+      U2: 'LP2950 3.3 V regulator',
+      U1: 'Header for the display',
+      U4: 'Header for the temperature and humidity sensor. I drew this part’s symbol and footprint.',
+      J7: 'Pins for a logic analyzer',
+      RV1: 'Knob',
+      J5: 'USB power input',
+    },
+  },
 };

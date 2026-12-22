@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Search, ChevronRight, LayoutGrid, List } from 'lucide-react';
-import { projects } from '../../data/projects';
+import { LEAD_COUNT, projects, type Project } from '../../data/projects';
 import Technologies from './Technologies';
 import ProjectLinks from './ProjectLinks';
 import { ProjectVisual, hasVisual } from './Writeups';
@@ -19,13 +19,13 @@ const categories = {
 const previews: Record<number, string> = {
   18: 'Our team of four needed motor drivers for a ping-pong launcher and had no time to order them. I suggested taking apart a hobby drone from Walmart. Its parts drove the flywheels. We placed fourth out of 20 teams.',
   19: 'I pulled the battery controller offline and timed the other board’s response. It entered limp-home mode in 519.6 ms and recovered in just over a second.',
-  28: 'I wrote a Python script that steps two motors from 50 to 100 RPM, logs both wheels and scores the response. The tuned gains settled in 230 ms.',
+  11: 'When a home battery fails, someone has to decide between a restart and a truck. In 48 hours our team of three built software that decides. On simulated data it matched 40 of 47 faults and never called for replacing good hardware. I built the response engine.',
+  12: 'Battery parts can each pass their own tests and still fail together. FleetFlight tries every order of faults and messages, 1.29 million states in 38 seconds, then replays the shortest failure in 3D.',
+  16: 'It reads an ESPN league and answers the questions I used to guess at. It picks the best legal lineup, searches every trade up to 2-for-2 and re-runs 5,000 seasons to show what a trade does to your playoff odds. You can try the demo league now.',
   17: 'I built a browser extension and a TypeScript solver to find conflict-free schedules across 11,473 UT course sections.',
 };
-const featured = projects
-  .filter((p) => p.writeupOrder !== undefined)
-  .sort((a, b) => (a.writeupOrder ?? 0) - (b.writeupOrder ?? 0));
-const catalog = [...projects].sort((a, b) => a.title.localeCompare(b.title));
+const catalog = [...projects].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title));
+const isLead = (p: Project) => (p.order ?? Infinity) <= LEAD_COUNT;
 
 export default function Work() {
   const [category, setCategory] = useState<keyof typeof categories>('all');
@@ -76,9 +76,9 @@ export default function Work() {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const leads = gallery ? featured.filter((p) => results.includes(p)) : [];
-  const pictures = gallery ? results.filter((p) => !p.writeupOrder && hasVisual(p)) : [];
-  const rows = gallery ? results.filter((p) => !p.writeupOrder && !hasVisual(p)) : results;
+  const leads = gallery ? results.filter(isLead) : [];
+  const pictures = gallery ? results.filter((p) => !isLead(p) && hasVisual(p)) : [];
+  const rows = gallery ? results.filter((p) => !isLead(p) && !hasVisual(p)) : results;
 
   return (
     <section id="work">
@@ -179,6 +179,11 @@ export default function Work() {
               <p>{p.summary}</p>
               <Technologies items={p.tags} />
               <div className="card-links">
+                {p.report && (
+                  <a className="ink-link" href={`/projects/${p.slug}`}>
+                    Read the report
+                  </a>
+                )}
                 <ProjectLinks project={p} />
               </div>
             </div>

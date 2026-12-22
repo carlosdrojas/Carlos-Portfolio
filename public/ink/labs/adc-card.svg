@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 658" font-family="Helvetica, Arial, sans-serif"><rect width="1000" height="658" fill="#151d2c"/><g fill="#9fb0c9" font-size="26"><text x="70" y="82" fill="#fff" font-size="34" font-weight="700">Usable bits after averaging</text><path d="M70 540H930" stroke="#3a4760" stroke-width="2"/>
+<rect x="80" y="243" width="92" height="297" rx="6" fill="#3987e5"/><text x="126" y="227" text-anchor="middle" fill="#fff" font-weight="700">6.9</text><text x="126" y="580" text-anchor="middle">1</text>
+<rect x="202" y="235" width="92" height="305" rx="6" fill="#3987e5"/><text x="248" y="219" text-anchor="middle" fill="#fff" font-weight="700">7.1</text><text x="248" y="580" text-anchor="middle">2</text>
+<rect x="324" y="230" width="92" height="310" rx="6" fill="#3987e5"/><text x="370" y="214" text-anchor="middle" fill="#fff" font-weight="700">7.2</text><text x="370" y="580" text-anchor="middle">4</text>
+<rect x="446" y="225" width="92" height="315" rx="6" fill="#3987e5"/><text x="492" y="209" text-anchor="middle" fill="#fff" font-weight="700">7.3</text><text x="492" y="580" text-anchor="middle">8</text>
+<rect x="568" y="187" width="92" height="353" rx="6" fill="#3987e5"/><text x="614" y="171" text-anchor="middle" fill="#fff" font-weight="700">8.2</text><text x="614" y="580" text-anchor="middle">16</text>
+<rect x="690" y="175" width="92" height="365" rx="6" fill="#3987e5"/><text x="736" y="159" text-anchor="middle" fill="#fff" font-weight="700">8.5</text><text x="736" y="580" text-anchor="middle">32</text>
+<rect x="812" y="159" width="92" height="381" rx="6" fill="#3987e5"/><text x="858" y="143" text-anchor="middle" fill="#fff" font-weight="700">8.9</text><text x="858" y="580" text-anchor="middle">64</text>
+<text x="500" y="626" text-anchor="middle">samples averaged</text></g></svg>

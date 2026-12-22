@@ -1,7 +1,58 @@
-## Design review
+## Summary
 
-I included test points and a logic-analyzer header so I could compare SPI traffic with the analog output during bring-up.
+<Facts items={[
+  ["Goal","A handheld, battery-powered board that makes analog waveforms"],
+  ["Status","Designed, checked and quoted. I haven’t built it."],
+  ["Board","Two layers, 133.35 × 73.15 mm, notched to fit its case"],
+  ["Checks","Electrical rules: no errors or warnings. Layout: one library mismatch, no missing connections."],
+  ["Battery life","About 26.6 hours on 1100 mAh, by calculation"],
+  ["Quoted cost","$8.70 for five boards, before shipping"],
+  ["My part","Individual lab. The schematic started from the course’s example board. The placement, routing and added sensor are mine."]
+]} />
 
-<Diagram nodes={[["Controller", "Send sample values", "SPI"], ["DAC", "Convert codes to voltages", "Analog"], ["Op-amp buffer", "Drive the output"]]} caption="Functional overview." />
+## The board
 
-The electrical rules check returned no errors or warnings. Five footprint override findings remained in the layout check. I prepared fabrication files and checked enclosure fit with a cardboard mockup. I didn’t fabricate or characterize this board.
+<Model name="siggen" />
+
+## Signal path
+
+<Graph name="siggen-chain" />
+
+## Layout
+
+<Photo src="/ink/labs/siggen-layout.webp" alt="Circuit board layout with red traces on top and blue traces on the bottom, dense around the microcontroller on the left" caption="Red is the top layer and blue is the bottom. The display covers the empty area in the middle." />
+
+- The display covers the middle of the board, so the parts are packed around the microcontroller on the left.
+- I later moved the DAC’s bypass capacitor closer to the chip. It supplies short bursts of current, and a long trace gets in the way.
+- Each supply and signal I’d want to measure has a test pin. The serial lines go to a logic analyzer header.
+
+## Will the battery last?
+
+<BarChart
+  title="Estimated current"
+  unit="mA"
+  max={30}
+  rows={[["Display",25],["Microcontroller",8],["Two LEDs",7.2],["Everything else",1.2]]}
+  caption="From datasheets, not measurements. The total is about 41.4 mA."
+/>
+
+The display uses 60% of the power. Dimming its backlight to 25% would stretch the battery from about 27 to 42 hours. No other change comes close.
+
+The regulator wastes only 17 mW at the battery’s usual voltage. A switching regulator would be more efficient, but it adds noise next to an analog output. For a load this small, I kept the simple one.
+
+## Checking the fit
+
+<Photo src="/ink/labs/siggen-mockup.webp" alt="A paper print of the circuit board glued to cardboard inside a black plastic case, with a blue sensor pushed through it" caption="A full-size print on cardboard, in the real case, with a real sensor. This is a cheap way to find a mounting hole in the wrong place." />
+
+## What’s left
+
+<Results columns={["Check","How","Result"]} rows={[
+  ["Schematic is electrically valid","KiCad electrical rules check","Pass"],
+  ["Every connection is routed","KiCad design rules check","Pass"],
+  ["Footprints match the library","KiCad design rules check, display footprint differs","Open"],
+  ["Board fits the case","Full-size cardboard mockup","Pass"],
+  ["Output waveform and noise","Needs a built board","Not tested"],
+  ["Current and battery life","Needs a built board","Not tested"]
+]} caption="KiCad also lists five differences between the schematic and layout. Four are mounting holes and one is a missing description." />
+
+If I build it, I’ll check supply shorts first, then power, then the clock, and only then the analog output.

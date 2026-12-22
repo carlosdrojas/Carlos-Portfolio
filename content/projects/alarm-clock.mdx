@@ -1,9 +1,72 @@
-## When the speaker switched off
+## Summary
 
-The speaker driver produced a negative spike of about 4.4 V at turn-off. We added a 10 kΩ gate resistor, a 1N914 diode and a 1 µF capacitor. The trace settled into a clean 0 to 3 V square wave.
+<Facts items={[
+  ["What it does","Clock, alarm, timer and stopwatch with songs, a thermometer and a web page"],
+  ["Controls","20 keys, a hand wave to silence the alarm, or a browser over Wi-Fi"],
+  ["Hardware","MSPM0G3507 at 80 MHz, color LCD, two speaker circuits, ESP8266 Wi-Fi module"],
+  ["Measured","0.95 mV RMS noise on the 3.3 V supply. 22 ms to update the display."],
+  ["Main fix","Removed a 4.4 V spike when the beep speaker switched off"],
+  ["Team","Two people, with Jason Juarez. Most of the commits in both repositories are mine."]
+]} />
 
-<Diagram nodes={[["Timer interrupt", "Timekeeping and keypad scan", "State"], ["Main loop", "Update the display and sound output", "Drive"], ["Speaker stage", "MOSFET and protection network"]]} caption="Functional overview." />
+<Photo src="/ink/labs/alarm-web.webp" alt="A small round clock face on a color display next to a laptop web page showing the same time with buttons to change it" caption="The clock and its web page. The page is one second behind because it updates once a second." />
 
-## Display timing
+## Architecture
 
-I measured a 22 ms graphic update on PB13 with a logic analyzer. The timer fires every 0.5 ms, so I kept display drawing in the main loop. The Analog Discovery 2 measured 0.95 mV RMS noise on the 3.3 V rail.
+<Graph name="alarm-system" />
+
+Clearing the display takes milliseconds. The timer interrupt runs every 0.5 ms. Drawing inside it would make the clock lose time, so the interrupt only counts, reads one row of keys and flips the speaker pin.
+
+## Schematic
+
+<Photo src="/ink/labs/alarm-schematic.webp" alt="Schematic with a microcontroller, display, two speaker circuits, a temperature sensor and twenty push buttons" caption="Drawn in KiCad. The keypad runs along the middle. Twenty keys need only nine pins, because the clock checks one row at a time." />
+
+## The speaker spike
+
+<Photo src="/ink/labs/alarm-spike.webp" alt="Oscilloscope square wave with a sharp downward spike at each turn-off" caption="Before. Each turn-off drives the signal to about −4.4 V." />
+
+<Finding
+  title="4.4 V spike at every turn-off"
+  symptom="The beep speaker’s driver showed a sharp negative spike each cycle."
+  measured="About −4.4 V, very briefly, on a signal that should stay between 0 and 3 V."
+  cause="A speaker is a coil. When the transistor cuts the current suddenly, the coil pushes back."
+  fix="A 10 kΩ gate resistor to slow the switching, a 1N914 diode to give the current a path, and a 1 µF capacitor across the speaker."
+  verified="A clean 0 to 3 V square wave at 1 kHz."
+/>
+
+<Photo src="/ink/labs/alarm-clean.webp" alt="Oscilloscope square wave with no spikes" caption="After. The vertical scale is five times larger here, set to catch a spike of up to 45 V." />
+
+The capacitor value is a compromise. With the 32 Ω speaker, 1 µF filters above 4.97 kHz, which passes a 1 kHz beep and softens the edges.
+
+## Adding Wi-Fi
+
+The clock makes its own network, so it needs no router. Up to four browsers can connect at once.
+
+<Sequence name="alarm-wifi" />
+
+The clock should send its time every 1,000 ms. I logged the real gaps between messages:
+
+<Results columns={["Gap between messages","Measured"]} rows={[
+  ["Shortest","986.1 ms"],
+  ["Average","1000.3 ms"],
+  ["Longest","1011.9 ms"],
+  ["Spread","25.9 ms"]
+]} caption="From timer counts at 80 MHz." />
+
+The average is right, so the clock isn’t losing time. The spread is close to the 22 ms display update. Both jobs share the main loop, so I think a message waits whenever the screen is drawing. I haven’t tested that by turning the display off.
+
+## Current draw
+
+<BarChart
+  title="Supply current at 5 V"
+  unit="mA"
+  max={480}
+  rows={[["Clock only",212],["Alarm sounding",331],["Wi-Fi active",413]]}
+  caption="Bench supply readings with the Wi-Fi module fitted. On the 3.3 V side the same three states drew 77, 111 and 98 mA."
+/>
+
+## Limits
+
+- All of these measurements come from the breadboard. I started a circuit board for the clock but never finished it.
+- The clock forgets the time when power is lost. Settings and the alarm are saved.
+- It isn’t ready for a battery. The infrared sensor alone draws about 30 mA, even when no alarm is ringing. I’d switch it off between alarms first.

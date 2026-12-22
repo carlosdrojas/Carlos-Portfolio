@@ -1,0 +1,65 @@
+## Summary
+
+<Facts items={[
+  ["What it does","A joystick on one board drives a robot with another board. The only link is sound."],
+  ["Signal","Two tones, 1562.5 Hz for a 0 and 781.25 Hz for a 1, each held for 81.92 ms"],
+  ["Message","10 bits: start, eight data bits and even parity. 819.2 ms per command."],
+  ["Result","Commands got through at up to 1 m. 57% to 79% arrived in the distance tests."],
+  ["Processor use","10.7% while sending, 4.9% while receiving"],
+  ["My part","My commits cover the receiver’s sampling and frame decoding, the robot commands and the scripts that produced these measurements. A teammate wrote the transmitter."]
+]} />
+
+## Architecture
+
+<Graph name="modem-system" />
+
+The robot drives with the [speed controller from an earlier lab](/projects/motor-control).
+
+## What a command looks like
+
+<Photo src="/ink/labs/modem-rx.webp" alt="Oscilloscope capture with a steady yellow transmitted signal above a blue received signal whose height changes between bits" caption="The letter F, for forward. Yellow is the transmitter’s output. Blue is what the robot’s microphone heard 15 cm away. The marks show the bits: start 0, then 0 1 1 0 0 0 1 0, then parity 1." />
+
+The transmitter sends both tones at the same height, about 3.2 V. The microphone hears the lower one at about 3.2 V and the higher one at only 2 V, because the speaker, room and microphone don’t treat them equally. A fixed volume threshold would be fragile here, so the receiver compares the two tones with each other.
+
+## How the robot decides each bit
+
+1. Sample the microphone 12,500 times a second.
+2. After every 128 samples (10.24 ms), measure the strength of both tones.
+3. Call that window quiet, a 1 or a 0.
+4. Each bit spans eight windows. Take a vote of the middle five and ignore the edges, where tones overlap.
+5. Reject the frame if the start bit is wrong, a vote isn’t clear or parity fails.
+
+The tone frequencies weren’t arbitrary. At this sample rate they land exactly on two of the DFT’s measurement points, so neither tone leaks into the other.
+
+## How often a command gets through
+
+<BarChart
+  title="Good frames received"
+  unit="%"
+  max={100}
+  rows={[["25 cm",79],["50 cm",61],["100 cm",57],["50 cm, music",86]]}
+  caption="About 11 frames at 25 cm and 44 in each of the other tests. The music was 73 dB at the microphone, against 53 dB in the quiet room."
+/>
+
+**The odd result.** At 50 cm, more frames arrived with music playing than without. Music doesn’t help. How the speaker and microphone were placed changed the result more than the noise did. The distance numbers carry the same uncertainty.
+
+## Processor time
+
+<Results columns={["Task","Time per call","Share of the processor"]} rows={[
+  ["Send a sample, during a 0","1.30 µs","13.0%"],
+  ["Send a sample, during a 1","1.30 µs","6.5%"],
+  ["Receive a sample","3.89 µs","4.9% with the row below"],
+  ["Finish a 128-sample window","8.14 µs","included above"],
+  ["Decode a window","4.03 µs","0.04%"]
+]} caption="Measured with a free-running 80 MHz timer at the start and end of each task." />
+
+The sample timing had no measurable jitter. Over 128 samples of each tone, every interval was exactly 10 or 20 µs.
+
+## Limits
+
+- **It’s slow.** With a half-second pause between commands, it moves about 6 bits per second. That costs 16.8 mJ per bit across both boards.
+- **A lost command stays lost.** There’s no reply from the robot. If “stop” doesn’t arrive, the robot keeps going until the next command or a bump.
+- **Parity misses double errors.** Two flipped bits look like a good frame.
+- **The signal-to-noise number is rough.** The scope reported 9.2 dB, but that capture was clipped.
+
+Next I’d repeat each command until it’s acknowledged, stop the robot if nothing arrives for a while, and fix the boards in place before measuring range again.

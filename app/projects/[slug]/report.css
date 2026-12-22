@@ -808,25 +808,31 @@ i.series-3 {
   height: 100%;
   object-fit: cover;
 }
+.model-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.model-stage[data-ready='true'] .model-canvas {
+  opacity: 1;
+}
+.model-stage[data-ready='true'] > img {
+  opacity: 0;
+}
+/* Swiping up or down over the model scrolls the page. Swiping sideways turns it. */
+.model-canvas div,
+.model-canvas canvas {
+  touch-action: pan-y !important;
+}
 .model-stage canvas {
-  touch-action: none;
   cursor: grab;
 }
-.model-open,
 .model-pick {
   position: absolute;
   left: 0.9rem;
-  bottom: 0.9rem;
+  top: 0.9rem;
   border-radius: 6px;
-}
-.model-open {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  background: var(--link);
-  color: var(--paper);
-  font-weight: 640;
-  padding: 0.6em 1em;
 }
 .report-body .model-pick {
   margin: 0;
@@ -843,18 +849,18 @@ i.series-3 {
   color: var(--ink);
   margin-right: 0.35em;
 }
-.report-body .model-status {
-  margin: 0;
-  height: 100%;
-  display: grid;
-  place-items: center;
-}
 .model-controls {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6em 1.2em;
   margin-top: 0.7em;
   font-size: 0.9em;
+}
+.model-controls[data-ready='false'] {
+  visibility: hidden;
+}
+.model-controls button:disabled {
+  opacity: 0.4;
 }
 .model-controls > div {
   display: flex;
@@ -906,7 +912,8 @@ i.series-3 {
   }
 }
 @media print {
-  .model-open,
+  .model-canvas,
+  .model-pick,
   .model-controls,
   .chart-table,
   .chart-head output {
@@ -947,5 +954,6 @@ i.series-3 {
     height: 100%;
     max-height: none;
     object-fit: contain;
+    opacity: 1;
   }
 }
