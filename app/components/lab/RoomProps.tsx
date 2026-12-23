@@ -36,9 +36,9 @@ export function Poster({ src, size, position, tilt = 0 }: { src: string; size: [
   );
 }
 
-/* ---------- ping-pong launcher, work in progress ---------- */
+/* ---------- ping-pong launcher ---------- */
 
-const PRINTED = '#3DBE7A';
+const PRINTED = '#25C04B';
 
 export function PingPongRig() {
   const hot = useContext(HotContext);
@@ -53,9 +53,9 @@ export function PingPongRig() {
     g.fillStyle = '#F2D43D';
     g.fillRect(0, 0, w, h);
     g.fillStyle = '#15171B';
-    g.font = 'bold 20px monospace';
+    g.font = 'bold 11px monospace';
     g.textAlign = 'center';
-    g.fillText('WIP', w / 2, h * 0.7);
+    g.fillText('4TH / 20', w / 2, h * 0.7);
   };
   const wheel = (x: number, ref: RefObject<THREE.Group | null>) => (
     <group position={[x, 0.225, 0]} ref={ref}>
@@ -117,13 +117,13 @@ export function Whiteboard() {
     g.fillText('NOW', 10, 20);
     g.fillStyle = '#1B1D21';
     g.font = '11px monospace';
-    ['- ping-pong launcher', '- FleetBus bench tests', '- project writeups'].forEach((t, i) => g.fillText(t, 12, 38 + i * 15));
+    ['- this room', '- project writeups'].forEach((t, i) => g.fillText(t, 12, 38 + i * 15));
     g.fillStyle = '#D94A3D';
     g.font = 'bold 14px monospace';
-    g.fillText('NEXT', 10, 98);
+    g.fillText('DONE', 10, 84);
     g.fillStyle = '#1B1D21';
     g.font = '11px monospace';
-    ['- CAN demo video', '- more bench photos'].forEach((t, i) => g.fillText(t, 12, 116 + i * 15));
+    ['- ping-pong: 4th of 20', '- FleetBus bench tests'].forEach((t, i) => g.fillText(t, 12, 102 + i * 15));
   };
   return (
     <group>

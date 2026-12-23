@@ -70,7 +70,7 @@ export default function RoomScene({ active, hovered, view, look, yaw, onHover, o
         <DeskWall />
         <EntryWalls />
         <Wall position={[-0.3, 0.175]} angle={-Math.PI / 2} length={1.25}>
-          <Poster src="/lab/room/redposter.jpg" size={[0.26, 0.5]} position={[-0.42, 1.95, 0.01]} tilt={0.02} />
+          <Print size={[0.36, 0.56]} px={170} draw={drawRoster} position={[-0.42, 2.1, 0.01]} rotation={[0, 0, 0.02]} />
           <Cap color="#D94A3D" position={[-0.12, 2.3, 0.02]} />
           <Cap color="#6E7A4A" position={[0.16, 2.3, 0.02]} />
           <Cap color="#23262D" position={[0.44, 2.3, 0.02]} />
@@ -351,6 +351,9 @@ function KitchenWall() {
     <Wall position={[0, -2.1]} angle={0} length={7}>
       <Box args={[1.12, 0.66, 0.05]} color="#15171B" position={[-2.45, 1.68, 0.05]} />
       <Print size={[1.04, 0.58]} px={130} draw={drawTv} position={[-2.45, 1.68, 0.08]} />
+      {/* green poster in the corner, half behind the TV */}
+      <Print size={[0.36, 0.62]} px={110} draw={drawGreenPoster} position={[-3.2, 1.68, 0.01]} rotation={[0, 0, -0.03]} />
+      <Box args={[0.15, 0.15, 0.006]} color="#F3E17A" position={[-1.52, 1.4, 0.012]} rotation={[0, 0, 0.04]} cast={false} />
       <Poster src="/lab/eternal-atake.jpg" size={[0.4, 0.4]} position={[-2.3, 2.28, 0.01]} tilt={-0.05} />
       <Poster src="/lab/room/pizza.jpg" size={[0.46, 0.43]} position={[-1.55, 1.75, 0.01]} tilt={0.03} />
       <Poster src="/lab/room/monster.jpg" size={[0.72, 0.62]} position={[-0.92, 2.25, 0.01]} tilt={-0.03} />
@@ -383,27 +386,67 @@ const drawTv = (g: CanvasRenderingContext2D, w: number, h: number) => {
   g.fillText('projects · reports', w / 2, h * 0.68);
 };
 
-const drawNight = (g: CanvasRenderingContext2D, w: number, h: number) => {
-  const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#0B1226');
-  grad.addColorStop(1, '#27304F');
-  g.fillStyle = grad;
+// A made-up overcast city, not the real view.
+const drawCity = (g: CanvasRenderingContext2D, w: number, h: number) => {
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.5);
+  sky.addColorStop(0, '#B9C6D3');
+  sky.addColorStop(1, '#EEF1F2');
+  g.fillStyle = sky;
   g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 5; i++) {
-    const x = (i * w) / 5;
-    const top = h * [0.62, 0.5, 0.7, 0.56, 0.66][i];
-    g.fillStyle = '#10162B';
-    g.fillRect(x, top, w / 5 - 1, h);
-    g.fillStyle = '#F2D98A';
-    for (let y = top + 4; y < h - 3; y += 6) for (let xx = x + 2; xx < x + w / 5 - 3; xx += 4) if ((Math.round(xx) * 7 + Math.round(y) * 3) % 5 < 2) g.fillRect(xx, y, 2, 2);
+  g.fillStyle = '#8FA3B5';
+  g.fillRect(0, h * 0.47, w, h * 0.05);
+  const land = ['#7C8B6A', '#93996F', '#A8794F', '#6F7F62'];
+  for (let y = h * 0.51; y < h; y += 4) {
+    for (let x = 0; x < w; x += 4) {
+      g.fillStyle = land[(Math.round(x) * 5 + Math.round(y) * 11 + ((x * y) % 7 | 0)) % 4];
+      g.fillRect(x, y, 4, 4);
+    }
   }
+  for (let i = 0; i < 16; i++) {
+    const near = i / 16;
+    const s = 3 + near * 7;
+    g.fillStyle = i % 3 ? '#E6E1D6' : '#B5654A';
+    g.fillRect((i * 17) % w, h * (0.54 + near * 0.42), s, s * 0.8);
+  }
+};
+
+const drawGreenPoster = (g: CanvasRenderingContext2D, w: number, h: number) => {
+  g.fillStyle = '#4E9C80';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1F4D40';
+  for (const [x, y, len] of [[4, 6, 26], [4, 14, 18], [6, h - 20, 28], [8, h - 11, 22]]) g.fillRect(x, y, len, 4);
+  g.fillStyle = '#23405E';
+  g.fillRect(w * 0.42, h * 0.36, 8, 18);
+  g.fillStyle = '#E9DCC8';
+  g.fillRect(w * 0.42, h * 0.28, 8, 6);
+};
+
+// Team poster: rows of little figures, 4-3-4-4.
+const drawRoster = (g: CanvasRenderingContext2D, w: number, h: number) => {
+  g.fillStyle = '#F6F2EA';
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#A6502B';
+  g.font = 'bold 7px monospace';
+  g.textAlign = 'center';
+  g.fillText('TEXAS', w / 2, 9);
+  g.fillText('BASKETBALL', w / 2, 17);
+  [4, 3, 4, 4].forEach((n, row) => {
+    for (let i = 0; i < n; i++) {
+      const x = w / 2 + (i - (n - 1) / 2) * 13;
+      const y = 26 + row * 17;
+      g.fillStyle = '#6B4A38';
+      g.fillRect(x - 2, y, 4, 4);
+      g.fillStyle = '#C4692F';
+      g.fillRect(x - 4, y + 4, 8, 7);
+    }
+  });
 };
 
 function WindowWall() {
   return (
     <Wall position={[-3.5, 0.15]} angle={Math.PI / 2} length={4.5}>
       <Box args={[0.7, 2.0, 0.04]} color={DARK} position={[-1.32, 1.35, 0.01]} cast={false} />
-      <Print size={[0.62, 1.92]} px={70} draw={drawNight} position={[-1.32, 1.35, 0.035]} />
+      <Print size={[0.62, 1.92]} px={70} draw={drawCity} position={[-1.32, 1.35, 0.035]} />
       {[0, 1, 2, 3, 4].map((i) => (
         <Box key={i} args={[0.7, 0.05, 0.03]} color="#EDE9DF" position={[-1.32, 2.33 - i * 0.075, 0.06]} cast={false} />
       ))}
@@ -411,6 +454,8 @@ function WindowWall() {
       {Array.from({ length: 26 }, (_, i) => (
         <Box key={i} args={[0.86, 0.05, 0.03]} color="#EDE9DF" position={[-0.5, 2.33 - i * 0.077, 0.04]} cast={false} />
       ))}
+      <Box args={[0.7, 0.05, 0.05]} color={DARK} position={[-1.32, 0.95, 0.05]} cast={false} />
+      <Poster src="/lab/room/redposter.jpg" size={[0.24, 0.46]} position={[-1.92, 1.65, 0.01]} tilt={0.02} />
       <Poster src="/lab/room/munoz.jpg" size={[0.56, 0.74]} position={[0.5, 2.1, 0.01]} />
       <Poster src="/lab/room/mariners.jpg" size={[0.56, 0.7]} position={[0.54, 1.36, 0.01]} tilt={0.02} />
       <Poster src="/lab/room/batonrouge.jpg" size={[0.4, 0.58]} position={[1.6, 1.75, 0.01]} tilt={-0.02} />
@@ -561,13 +606,84 @@ function TvDesk() {
           <Toon color="#F08A24" />
         </mesh>
       ))}
-      <Box args={[0.6, 0.05, 0.5]} color="#23262D" position={[-3.15, 0.74, -1.84]} />
-      <Box args={[0.5, 0.72, 0.42]} color="#3A3D45" position={[-3.15, 0.36, -1.84]} />
+      <CornerDesk />
+      {/* open drawer, class ring in its box, hot dog, multimeter */}
+      <Box args={[0.4, 0.12, 0.2]} color="#C9AC82" position={[-1.76, 0.72, -1.56]} />
+      <Box args={[0.36, 0.01, 0.16]} color="#4A3A28" position={[-1.76, 0.782, -1.56]} cast={false} />
+      <Box args={[0.09, 0.05, 0.08]} color="#8E1F24" position={[-1.98, 0.825, -1.68]} />
+      <Box args={[0.09, 0.07, 0.015]} color="#F6F4EE" position={[-1.98, 0.88, -1.725]} />
+      <Box args={[0.03, 0.03, 0.03]} color="#E8C547" position={[-1.98, 0.86, -1.68]} cast={false} />
+      <HotDog position={[-2.42, 0.835, -1.74]} rotation={0.7} />
+      <Box args={[0.1, 0.05, 0.16]} color="#D3302A" position={[-2.6, 0.825, -1.88]} rotation={[0, 0.3, 0]} />
+      <Box args={[0.06, 0.055, 0.05]} color="#C9D6C0" position={[-2.61, 0.827, -1.91]} rotation={[0, 0.3, 0]} cast={false} />
       {['#A8322D', '#D9D2C4', '#2E7D4F', '#1B1D21', '#A8322D'].map((c, i) => (
-        <Box key={i} args={[0.04, 0.2 + (i % 2) * 0.03, 0.15]} color={c} position={[-3.08 + i * 0.045, 0.87, -1.95]} />
+        <Box key={i} args={[0.04, 0.2 + (i % 2) * 0.03, 0.15]} color={c} position={[-3.22 + i * 0.045, 0.87, -1.97]} />
       ))}
-      <Box args={[0.26, 0.14, 0.2]} color="#1F6B57" position={[-3.29, 0.835, -1.84]} />
     </group>
+  );
+}
+
+function HotDog({ position, rotation }: { position: Vec3; rotation: number }) {
+  return (
+    <group position={position} rotation={[0, rotation, 0]}>
+      <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+        <capsuleGeometry args={[0.045, 0.2, 4, 10]} />
+        <Toon color="#E9A95C" />
+      </mesh>
+      <mesh rotation={[0, 0, Math.PI / 2]} position={[0, 0.026, 0]} castShadow>
+        <capsuleGeometry args={[0.027, 0.26, 4, 10]} />
+        <Toon color="#C4552F" />
+      </mesh>
+    </group>
+  );
+}
+
+// The long black desk under the posters, with boxes, cups and books on it.
+function CornerDesk() {
+  return (
+    <group position={[-3.27, 0, -1.34]}>
+      <Box args={[0.44, 0.04, 1.46]} color="#23262D" position={[0, 0.745, 0]} />
+      {([-0.68, 0.68] as const).map((z) => (
+        <Box key={z} args={[0.4, 0.72, 0.04]} color={DARK} position={[0, 0.36, z]} />
+      ))}
+      <Box args={[0.34, 0.16, 0.4]} color="#EDEBE4" position={[0, 0.845, 0.2]} />
+      <Box args={[0.345, 0.07, 0.405]} color="#1F6B57" position={[0, 0.83, 0.2]} />
+      <Crumple size={[0.36, 0.42]} height={0.13} drop={0} seed={4} color="#D5D8DC" position={[0, 0.93, 0.2]} />
+      <Box args={[0.13, 0.13, 0.1]} color="#8E959E" position={[-0.1, 0.83, -0.12]} />
+      <Cyl args={[0.035, 0.028, 0.14]} color="#E58FB0" position={[-0.08, 0.835, -0.26]} />
+      <Cyl args={[0.006, 0.006, 0.12]} color="#C2456F" position={[-0.07, 0.95, -0.26]} rotation={[0, 0, -0.15]} />
+      <Cyl args={[0.05, 0.05, 0.07]} color="#F0D7DC" position={[-0.09, 0.8, -0.4]} />
+      <Cyl args={[0.03, 0.03, 0.05]} color="#C6D6DC" position={[0.08, 0.79, -0.33]} />
+    </group>
+  );
+}
+
+// Cloth thrown over something: a wavy sheet with an uneven outline whose edges hang down by `drop`.
+function Crumple({ size: [w, d], height, drop, seed, color, position, rotation = 0 }: { size: [number, number]; height: number; drop: number; seed: number; color: string; position: Vec3; rotation?: number }) {
+  const geometry = useMemo(() => {
+    const g = new THREE.PlaneGeometry(2, 2, 26, 26);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i);
+      const v = p.getY(i);
+      // Square grid to rounded blob, then ripple the rim.
+      const x = u * Math.sqrt(1 - (v * v) / 2.6);
+      const z = v * Math.sqrt(1 - (u * u) / 2.6);
+      const a = Math.atan2(z, x);
+      const rim = 1 + 0.07 * Math.sin(a * 5 + seed) + 0.05 * Math.sin(a * 9 + seed * 2);
+      const edge = Math.max(Math.abs(u), Math.abs(v));
+      const folds = 0.5 + 0.28 * Math.sin(x * 5 + z * 3 + seed) + 0.22 * Math.sin(z * 8 - x * 4 + seed * 3);
+      const y = height * folds * (1 - edge ** 4) - drop * Math.max(0, (edge - 0.75) / 0.25);
+      p.setXYZ(i, (x * rim * w) / 2, y, (z * rim * d) / 2);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [w, d, height, drop, seed]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} position={position} rotation={[0, rotation, 0]} castShadow receiveShadow>
+      <Toon color={color} side={THREE.DoubleSide} />
+    </mesh>
   );
 }
 
@@ -575,20 +691,16 @@ function TvDesk() {
 
 const CLOTHES = ['#EAD9BC', '#23262D', '#7FA3C7', '#1B1D21', '#C4552F', '#B9B49A', '#5B4038', '#E9E4D8', '#A33A32', '#1F2A44', '#1F2A44', '#E9E4D8', '#5B3C99'];
 
-const drawWallpaper = (g: CanvasRenderingContext2D, w: number, h: number) => {
-  const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#1B2FC0');
-  grad.addColorStop(1, '#5E7FE8');
-  g.fillStyle = grad;
+const drawCode = (g: CanvasRenderingContext2D, w: number, h: number) => {
+  g.fillStyle = '#14161C';
   g.fillRect(0, 0, w, h);
-  g.fillStyle = '#152080';
-  for (let x = 0; x < w; x += 5) g.fillRect(x, h * 0.6 - ((x * 7) % 11), 4, 14);
-  g.fillStyle = '#E8EEFF';
-  g.fillRect(0, h * 0.72, w, 3);
-  g.fillRect(w * 0.6, h * 0.78, w * 0.25, h * 0.12);
-  g.font = 'bold 14px monospace';
-  g.textAlign = 'center';
-  g.fillText('10:51', w / 2, h * 0.34);
+  g.fillStyle = '#1D2029';
+  g.fillRect(0, 0, 14, h);
+  const colors = ['#8FB7FF', '#C9CED6', '#9BD18B', '#E8C547', '#C9CED6'];
+  for (let i = 0; i < 9; i++) {
+    g.fillStyle = colors[i % 5];
+    g.fillRect(18 + ((i * 5) % 3) * 4, 4 + i * 4, 12 + ((i * 13) % 27), 2);
+  }
 };
 
 function DeskNook() {
@@ -602,11 +714,14 @@ function DeskNook() {
             <Box args={[0.07, 0.03, 0.6]} color={DARK} position={[x, 0.02, 0]} />
           </group>
         ))}
-        {/* monitors: one on with a webcam, one off */}
+        {/* monitors: both on, webcam on the left one */}
         <Box args={[0.6, 0.36, 0.03]} color="#15171B" position={[-0.1, 1.12, -0.2]} />
-        <Print size={[0.56, 0.32]} px={130} draw={drawWallpaper} position={[-0.1, 1.12, -0.183]} />
+        <Print size={[0.56, 0.32]} px={130} draw={drawCode} position={[-0.1, 1.12, -0.183]} />
         <Box args={[0.1, 0.03, 0.04]} color="#15171B" position={[-0.1, 1.32, -0.19]} />
-        <Box args={[0.6, 0.36, 0.03]} color="#0C0D10" position={[0.47, 1.12, -0.13]} rotation={[0, -0.28, 0]} />
+        <group position={[0.47, 1.12, -0.13]} rotation={[0, -0.28, 0]}>
+          <Box args={[0.6, 0.36, 0.03]} color="#15171B" />
+          <Print size={[0.56, 0.32]} px={130} draw={drawCode} position={[0, 0, 0.017]} />
+        </group>
         {([-0.1, 0.45] as const).map((x) => (
           <group key={x}>
             <Box args={[0.05, 0.2, 0.03]} color={DARK} position={[x, 0.86, -0.22]} />
@@ -618,11 +733,15 @@ function DeskNook() {
         <Box args={[0.34, 0.025, 0.12]} color="#5B6472" position={[-0.05, 0.773, 0.1]} />
         <Box args={[0.03, 0.03, 0.025]} color="#E0562F" position={[-0.2, 0.775, 0.06]} cast={false} />
         <Box args={[0.06, 0.03, 0.09]} color="#15171B" position={[0.25, 0.775, 0.14]} />
-        <Cyl args={[0.04, 0.03, 0.13]} color="#D9C2C8" position={[0.28, 0.825, -0.03]} />
+        <Cyl args={[0.045, 0.045, 0.1]} color="#F6F4EE" position={[0.55, 0.81, 0.12]} />
         <Box args={[0.2, 0.44, 0.42]} color="#15171B" position={[0.3, 0.23, -0.02]} />
         <Box args={[0.02, 0.03, 0.01]} color="#3DDC84" position={[0.26, 0.36, 0.195]} cast={false} />
       </group>
       <DeskChair position={[-1.0, 0, 1.3]} rotation={2.7} />
+
+      {/* laundry on the floor */}
+      <Crumple size={[0.6, 0.5]} height={0.2} drop={0} seed={2} color="#5B6472" position={[-0.42, 0.012, 1.75]} />
+      <Crumple size={[0.36, 0.32]} height={0.16} drop={0} seed={7} color="#E9DAD2" position={[-0.34, 0.09, 1.66]} rotation={0.6} />
 
       {/* closet rail and hanging clothes, down the nook */}
       <Box args={[0.5, 0.02, 1.4]} color="#F1EDE3" position={[0.18, 2.06, 1.62]} />
@@ -683,10 +802,10 @@ function Bed() {
       <Box args={[1.1, 0.22, 0.24]} color="#7C828C" position={[0.05, 0.7, 0.78]} rotation={[0.3, 0, 0]} />
       <Box args={[0.5, 0.14, 0.34]} color="#4A4F59" position={[0.32, 0.68, 0.5]} rotation={[0.25, 0.15, 0]} />
       <Box args={[0.5, 0.14, 0.34]} color="#23262D" position={[-0.28, 0.68, 0.5]} rotation={[0.25, -0.15, 0]} />
-      <Box args={[0.62, 0.1, 0.42]} color="#3F7FB8" position={[0.0, 0.66, -0.12]} rotation={[0, 0.3, 0]} />
-      <Box args={[0.42, 0.12, 0.36]} color="#5E3C99" position={[-0.32, 0.67, -0.2]} rotation={[0, -0.2, 0]} />
-      <Box args={[0.36, 0.11, 0.3]} color="#D9633A" position={[-0.5, 0.68, -0.42]} rotation={[0, 0.4, 0]} />
-      <Box args={[0.6, 0.1, 0.44]} color="#EFD9CB" position={[0.32, 0.66, -0.6]} rotation={[0, 0.35, 0]} />
+      {/* blankets, never folded */}
+      <Crumple size={[0.7, 0.5]} height={0.12} drop={0.02} seed={1} color="#C4552F" position={[0.3, 0.63, -0.66]} rotation={0.3} />
+      <Crumple size={[0.62, 0.6]} height={0.18} drop={0.03} seed={5} color="#2F8FCB" position={[-0.42, 0.66, -0.5]} rotation={-0.3} />
+      <Crumple size={[1.15, 0.8]} height={0.24} drop={0.04} seed={3} color="#6B2FA8" position={[-0.05, 0.67, -0.18]} rotation={0.2} />
       {/* the plush on the window side */}
       <mesh position={[-0.55, 0.75, 0.2]} castShadow>
         <sphereGeometry args={[0.13, 14, 10]} />
@@ -726,6 +845,9 @@ function Couch() {
       <Box args={[0.9, 0.03, 0.2]} color="#16233F" position={[-0.25, 0.81, 0.27]} />
       <Print size={[0.9, 0.42]} px={100} draw={drawBlanket} position={[-0.25, 0.6, 0.337]} rotation={[0.12, 0, 0]} />
       <Box args={[0.9, 0.36, 0.02]} color="#16233F" position={[-0.25, 0.64, 0.165]} rotation={[0.12, 0, 0]} />
+      {/* open box of packing foam by the window */}
+      <Box args={[0.4, 0.5, 0.42]} color="#B88A55" position={[-1.18, 0.25, 0.02]} />
+      <Box args={[0.24, 0.16, 0.26]} color="#E9E7E1" position={[-1.18, 0.56, 0.02]} rotation={[0.3, 0.4, 0.2]} />
       {/* laundry off the end */}
       <Box args={[0.34, 0.26, 0.3]} color="#7FA3C7" position={[1.06, 0.13, 0.18]} rotation={[0, 0.5, 0]} />
       <Box args={[0.26, 0.12, 0.24]} color="#D9D2C4" position={[1.04, 0.32, 0.2]} rotation={[0, -0.3, 0]} />
@@ -837,6 +959,11 @@ function Table() {
       ))}
       <Box args={[w - 0.2, 0.03, 0.03]} color={DARK} position={[0, 0.3, -d / 2 + 0.07]} />
       <Box args={[0.55, 0.34, 0.4]} color="#C0392B" position={[0.35, 0.17, 0]} />
+      {/* parts bin, and two organizer boxes on top */}
+      <Box args={[0.6, 0.28, 0.4]} color="#C6D6DC" position={[-0.4, 0.14, 0.05]} />
+      <Box args={[0.62, 0.03, 0.42]} color="#E9EDEE" position={[-0.4, 0.29, 0.05]} />
+      <Box args={[0.36, 0.06, 0.26]} color="#4FA3CF" position={[-0.45, 0.335, 0.05]} rotation={[0, 0.2, 0]} />
+      <Box args={[0.24, 0.05, 0.17]} color="#BFE3D5" position={[-0.45, 0.39, 0.05]} rotation={[0, 0.1, 0]} />
     </group>
   );
 }

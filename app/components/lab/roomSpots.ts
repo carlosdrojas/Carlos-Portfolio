@@ -8,15 +8,15 @@ export const ROOM_SPOTS: Record<RoomSpotId, { name: string; role: string; title:
   ...SPOTS,
   pingpong: {
     name: 'Ping-pong rig',
-    role: 'In progress',
+    role: 'Final project',
     title: 'Ping-pong machine',
-    sub: 'The launcher my team built for our embedded systems lab. It goes on this table once it’s finished.',
+    sub: 'The launcher my team of four built for our embedded systems lab. Fourth of 20 teams.',
   },
   whiteboard: {
     name: 'Whiteboard',
     role: 'What I’m on',
     title: 'On the whiteboard',
-    sub: 'What I’m building and writing up right now.',
+    sub: 'What I’m working on and what I just finished.',
   },
 };
 
