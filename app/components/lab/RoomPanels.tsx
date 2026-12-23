@@ -17,7 +17,7 @@ export function PingPongPanel() {
           'A ping-pong ball launcher built by a team of four. Flywheels from a hobby drone, printed brackets, and a custom board.'}
       </p>
       <p className="text-sm text-[#5B6270] leading-relaxed">
-        The one on the table is the work in progress. When it’s finished it goes in the middle of the room, and the video of it running will play here.
+        The model on the table is simplified. The report has the real boards in 3D and what broke along the way.
       </p>
       <div className="flex flex-wrap gap-3">
         <Link href="/projects/ping-pong-machine" className={button}>
@@ -32,8 +32,8 @@ export function PingPongPanel() {
 }
 
 const NOW = [
-  { label: 'Ping-pong launcher', href: '/projects/ping-pong-machine', note: 'Mechanical build, board bring-up and control firmware.' },
-  { label: 'FleetBus bench tests', href: '/projects/fleetbus', note: 'Two boards on a CAN bus, with measured fault behavior.' },
+  { label: 'Ping-pong launcher', href: '/projects/ping-pong-machine', note: 'Finished. Fourth of 20 teams.' },
+  { label: 'FleetBus bench tests', href: '/projects/fleetbus', note: 'Finished. Two boards on a CAN bus, with measured fault behavior.' },
   { label: 'Project writeups', href: '/?category=reports#work', note: 'Test reports with the measurements, schematics and debugging notes.' },
 ];
 
