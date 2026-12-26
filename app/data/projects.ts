@@ -128,6 +128,10 @@ export const projects: Project[] = [
   {
     id: 17,
     slug: "you-tee",
+    featured: {
+      order: 7,
+      story: "I built You Tee to find UT classes that fit around work and lunch. My Chrome extension imported 11,473 sections for Spring 2027. The planner finds schedules without overlaps and flags back-to-back classes in different buildings.",
+    },
     order: 6,
     report: true,
     summary: "UT Austin schedule planner: every conflict-free combination of sections, from 11,473 real Spring 2027 sections.",
