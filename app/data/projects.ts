@@ -52,6 +52,10 @@ export const projects: Project[] = [
   {
     id: 12,
     slug: "fleetflight",
+    featured: {
+      order: 6,
+      story: "What happens when a battery fault and a lost message hit at the same time? My simulator caught an inverter discharging for 1,050 ms. After I added a timeout, the worst case in the search fell to 450 ms.",
+    },
     order: 3,
     report: true,
     summary: "Model checker for battery firmware: 1.29M states in about 38 s, with 3D replay.",
@@ -67,6 +71,10 @@ export const projects: Project[] = [
   {
     id: 16,
     slug: "fantasy-gm",
+    featured: {
+      order: 4,
+      story: "Would a trade actually improve my playoff odds? I built a tool that reads my ESPN league and simulates 5,000 seasons before and after each proposed trade. You can try it with a demo league.",
+    },
     report: true,
     order: 5,
     summary: "Finds the best lineup, fair trades and your playoff odds from 5,000 simulated seasons.",
@@ -396,6 +404,10 @@ export const projects: Project[] = [
   {
     id: 29,
     slug: "acoustic-modem",
+    featured: {
+      order: 5,
+      story: "Our joystick steers a robot using just two tones. I wrote the receiver that listens through a microphone, decodes each command and tells the motors what to do. We got commands through from a meter away.",
+    },
     order: 7,
     report: true,
     title: "Robot driven by sound",
