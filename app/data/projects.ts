@@ -53,7 +53,7 @@ export const projects: Project[] = [
     id: 12,
     slug: "fleetflight",
     featured: {
-      order: 6,
+      order: 5,
       story: "What happens when a battery fault and a lost message hit at the same time? My simulator caught an inverter discharging for 1,050 ms. After I added a timeout, the worst case in the search fell to 450 ms.",
     },
     order: 3,
@@ -129,7 +129,7 @@ export const projects: Project[] = [
     id: 17,
     slug: "you-tee",
     featured: {
-      order: 7,
+      order: 6,
       story: "I built You Tee to find UT classes that fit around work and lunch. My Chrome extension imported 11,473 sections for Spring 2027. The planner finds schedules without overlaps and flags back-to-back classes in different buildings.",
     },
     order: 6,
@@ -408,10 +408,6 @@ export const projects: Project[] = [
   {
     id: 29,
     slug: "acoustic-modem",
-    featured: {
-      order: 5,
-      story: "Our joystick steers a robot using just two tones. I wrote the receiver that listens through a microphone, decodes each command and tells the motors what to do. We got commands through from a meter away.",
-    },
     order: 7,
     report: true,
     title: "Robot driven by sound",
