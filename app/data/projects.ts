@@ -20,6 +20,8 @@ export interface Project {
   partOf?: string;
   // Featured stories have their own order and can override the catalog image.
   featured?: { order: number; story: string; image?: string };
+  // Longer descriptive name shown on the featured cards, e.g. what the acronym or codename stands for.
+  fullTitle?: string;
   // One-line version of the description for compact cards.
   summary: string;
   // Small context line above the title, e.g. the event or course.
@@ -33,17 +35,18 @@ export const projects: Project[] = [
     id: 11,
     slug: "arca",
     featured: {
-      order: 2,
+      order: 3,
       story: "Restart a home battery or send a technician? I built the safety checks for ARCA’s recommendations. Our team got 40 of 47 simulated cases right and never recommended replacing a healthy battery.",
     },
     order: 2,
     report: true,
+    fullTitle: "ARCA: Automatic Root-Cause Response for Home-Battery Fleets",
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
     kicker: "Base Power × AITX Hackathon · Team of 3",
     categories: ['systems', 'ml'],
     title: "ARCA",
     description: "Automatic root-cause response for a home-battery fleet, built in 48 hours by a team of three at the Base Power × AITX Talent Hackathon. I built the response engine: a deterministic policy gate in front of a Claude planner (with a playbook fallback), a verifier that re-reads each device after a fix, technician scheduling, and a simulated inverter fleet that refuses unsafe actions on its own. Graded against a hidden answer key, it matched 40 of 47 faulted units with zero wrong hardware pulls. It runs on a synthetic telemetry pack, not real Base data.",
-    image: "/arca.jpg",
+    image: "/previews/arca.webp",
     tags: ["TypeScript", "Node.js", "Claude API", "Render"],
     note: "Team of 3. My part: the response engine and fleet simulator (src/response, src/sim).",
     githubUrl: "https://github.com/carlosdrojas/base-hackathon",
@@ -53,7 +56,7 @@ export const projects: Project[] = [
     id: 12,
     slug: "fleetflight",
     featured: {
-      order: 5,
+      order: 6,
       story: "What happens when a battery fault and a lost message hit at the same time? My simulator caught an inverter discharging for 1,050 ms. After I added a timeout, the worst case in the search fell to 450 ms.",
     },
     order: 3,
@@ -62,7 +65,7 @@ export const projects: Project[] = [
     categories: ['systems', 'apps'],
     title: "FleetFlight",
     description: "Pre-release verification for distributed battery firmware. A bounded model checker explores every allowed ordering of faults and messages across a BMS, hub, and inverter, returns the shortest failing sequence for each violated safety invariant, replays it deterministically, and generates a pytest regression. A full check covers 1.29 million states in about 38 seconds. Includes a CLI, a React dashboard, a CI gate, and a three.js 3D replay of each counterexample.",
-    image: "/fleetflight.jpg",
+    image: "/previews/fleetflight.webp",
     tags: ["Python", "React", "TypeScript", "three.js"],
     note: "Solo. The hosted site shows a snapshot of a real check run; replays run live.",
     githubUrl: "https://github.com/carlosdrojas/fleetflight",
@@ -72,7 +75,7 @@ export const projects: Project[] = [
     id: 16,
     slug: "fantasy-gm",
     featured: {
-      order: 4,
+      order: 5,
       story: "Would a trade actually improve my playoff odds? I built a tool that reads my ESPN league and simulates 5,000 seasons before and after each proposed trade. You can try it with a demo league.",
     },
     report: true,
@@ -81,7 +84,7 @@ export const projects: Project[] = [
     categories: ['apps', 'ml'],
     title: "Fantasy GM",
     description: "A general manager for ESPN fantasy football leagues. It syncs leagues through ESPN's API into a history store behind FastAPI, and a Next.js dashboard shows power rankings with all-play records and luck, an exact lineup optimizer (solved as an assignment problem, so FLEX slots fill correctly), waiver pickups, a trade finder that searches every 1-for-1 to 2-for-2 deal, and playoff odds from 5,000 simulated seasons that re-run for any trade you're weighing. Includes multi-user sign-in, encrypted ESPN cookies, and a Claude assistant with read-only tools. It never changes your team.",
-    image: "/fantasy-gm.jpg",
+    image: "/previews/fantasy-gm.webp",
     tags: ["Python", "FastAPI", "Next.js", "TypeScript"],
     note: "Solo. The live demo is a made-up league built from real NFL players and weekly points.",
     githubUrl: "https://github.com/carlosdrojas/fantasy-gm",
@@ -129,7 +132,7 @@ export const projects: Project[] = [
     id: 17,
     slug: "you-tee",
     featured: {
-      order: 6,
+      order: 2,
       story: "I built You Tee to find UT classes that fit around work and lunch. My Chrome extension imported 11,473 sections for Spring 2027. The planner finds schedules without overlaps and flags back-to-back classes in different buildings.",
     },
     order: 6,
@@ -138,7 +141,7 @@ export const projects: Project[] = [
     categories: ['apps', 'systems'],
     title: "You Tee Course Planner",
     description: "An unofficial UT Austin schedule planner. Pick your courses and it generates every conflict-free combination of sections, skipping busy times you block out (work, lunch) and flagging back-to-back classes in different buildings. Filter and sort the results, then save schedules, compare them, share a read-only link, or export to your calendar with the semester's first and last class days and holidays filled in. A Chrome extension I wrote syncs UT's course schedule into Postgres; the live site holds Spring 2027 (11,473 sections across 5,182 courses). Google sign-in, rate limits, and a Content Security Policy, with Playwright end-to-end tests.",
-    image: "/course-planner.jpg",
+    image: "/previews/you-tee.webp",
     tags: ["Next.js", "TypeScript", "Postgres", "Chrome Extension"],
     note: "Solo. Not affiliated with UT Austin. Sign in with Google to use it.",
     liveUrl: "https://course-planner-swart.vercel.app",
@@ -271,7 +274,7 @@ export const projects: Project[] = [
     id: 18,
     slug: "ping-pong-machine",
     featured: {
-      order: 3,
+      order: 4,
       story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed fourth out of 20 teams.",
     },
     order: 1,
@@ -297,6 +300,7 @@ export const projects: Project[] = [
     title: "FleetBus",
     categories: ["systems", "hardware"],
     tags: ["C++17", "FreeRTOS", "CAN", "MSPM0"],
+    fullTitle: "FleetBus: Battery Monitor and Body Controller ECUs on a CAN Bus",
     summary: "Two controllers share a CAN bus. One entered limp-home mode 519.6 ms after the other went silent.",
     description: "I built a battery monitor and a body controller using two TI LaunchPads. The monitor samples simulated pack voltage and temperature. The body controller drives lights, a servo and a display. I tested heartbeat loss, recovery and bus faults on the bench with an Analog Discovery 2.",
     note: "Solo · 500 kbit/s diode bus on the bench.",

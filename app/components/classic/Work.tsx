@@ -166,7 +166,7 @@ export default function Work() {
               return (
                 <article id={`card-${p.slug}`} key={p.id} className="featured-work">
                   {image && (
-                    <a className="work-photo" href={`/projects/${p.slug}`} aria-label={p.title}>
+                    <a className="work-photo" href={`/projects/${p.slug}`} aria-label={p.fullTitle ?? p.title}>
                       <Image
                         src={image}
                         fill
@@ -177,7 +177,7 @@ export default function Work() {
                   )}
                   <div>
                     <h3>
-                      <a href={`/projects/${p.slug}`}>{p.title}</a>
+                      <a href={`/projects/${p.slug}`}>{p.fullTitle ?? p.title}</a>
                     </h3>
                     <Technologies items={p.tags} />
                     <p>{p.featured?.story}</p>
