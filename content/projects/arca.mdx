@@ -5,8 +5,8 @@
   ["Result","40 of 47 cases matched a hidden answer key. No healthy unit was pulled."],
   ["Built in","48 hours, team of three"],
   ["Data","Synthetic telemetry and simulated devices"],
-  ["Tests","147 total, 116 of them on my modules"],
-  ["My part","Planner, policy gate, approvals, verifier, technician scheduling and the fleet simulator"]
+  ["Tests","146 total, 125 of them on my modules"],
+  ["My part","Planner, policy gate, approvals, verifier, technician scheduling, fleet simulator and browser workspace"]
 ]} />
 
 ## Architecture
@@ -23,10 +23,10 @@ I didn’t want a language model deciding whether a reboot was safe. The model p
   ["Reboot","Ops or engineer","Safety case, unknown cause, or low confidence"],
   ["Update firmware","Engineer only","Same, or the version isn’t on the approved list"],
   ["Send a technician","Ops or engineer","Never"],
-  ["Pull the hardware","Ops and engineer, two people","Nobody has confirmed the fault on site, unless it’s a safety case"]
+  ["Pull the hardware","Ops and engineer, two people","Nobody has confirmed the fault on site"]
 ]} caption="Low confidence means under 0.5. The simulator refuses unsafe actions separately, so a gate bug alone can’t cause one." />
 
-<Video src="/ink/arca.mp4" poster="/arca.jpg" caption="Silent demo. The policy gate denies a remote reboot on a safety case. An operator approves dispatch and the visit appears on the timeline." />
+<Video src="/ink/arca.mp4" poster="/arca.jpg" caption="Silent demo. On an overheating safety case, the policy gate denies a remote reboot. Operations approves technician dispatch, the visit appears on the audit trail, and Field Dispatch lists the work order and truck kit." />
 
 ## Results
 
