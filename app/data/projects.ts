@@ -14,17 +14,17 @@ export interface Project {
   note?: string;
   // Filters on the classic page's work section.
   categories: ProjectCategory[];
-  // Hand-picked order on the homepage. The first LEAD_COUNT get large cards. Projects without one go last.
+  // Hand-picked order on the homepage. Projects without one go last.
   order?: number;
   // Slug of the page that groups this one. Grouped projects only show on the homepage under Reports or in a search.
   partOf?: string;
+  // Featured stories have their own order and can override the catalog image.
+  featured?: { order: number; story: string; image?: string };
   // One-line version of the description for compact cards.
   summary: string;
   // Small context line above the title, e.g. the event or course.
   kicker?: string;
 }
-
-export const LEAD_COUNT = 6;
 
 export type ProjectCategory = 'systems' | 'hardware' | 'ml' | 'apps';
 
@@ -32,6 +32,10 @@ export const projects: Project[] = [
   {
     id: 11,
     slug: "arca",
+    featured: {
+      order: 2,
+      story: "Restart a home battery or send a technician? I built the safety checks for ARCA’s recommendations. Our team got 40 of 47 simulated cases right and never recommended replacing a healthy battery.",
+    },
     order: 2,
     report: true,
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
@@ -48,6 +52,10 @@ export const projects: Project[] = [
   {
     id: 12,
     slug: "fleetflight",
+    featured: {
+      order: 5,
+      story: "What happens when a battery fault and a lost message hit at the same time? My simulator caught an inverter discharging for 1,050 ms. After I added a timeout, the worst case in the search fell to 450 ms.",
+    },
     order: 3,
     report: true,
     summary: "Model checker for battery firmware: 1.29M states in about 38 s, with 3D replay.",
@@ -63,6 +71,10 @@ export const projects: Project[] = [
   {
     id: 16,
     slug: "fantasy-gm",
+    featured: {
+      order: 4,
+      story: "Would a trade actually improve my playoff odds? I built a tool that reads my ESPN league and simulates 5,000 seasons before and after each proposed trade. You can try it with a demo league.",
+    },
     report: true,
     order: 5,
     summary: "Finds the best lineup, fair trades and your playoff odds from 5,000 simulated seasons.",
@@ -116,6 +128,10 @@ export const projects: Project[] = [
   {
     id: 17,
     slug: "you-tee",
+    featured: {
+      order: 6,
+      story: "I built You Tee to find UT classes that fit around work and lunch. My Chrome extension imported 11,473 sections for Spring 2027. The planner finds schedules without overlaps and flags back-to-back classes in different buildings.",
+    },
     order: 6,
     report: true,
     summary: "UT Austin schedule planner: every conflict-free combination of sections, from 11,473 real Spring 2027 sections.",
@@ -254,6 +270,10 @@ export const projects: Project[] = [
   {
     id: 18,
     slug: "ping-pong-machine",
+    featured: {
+      order: 3,
+      story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed fourth out of 20 teams.",
+    },
     order: 1,
     report: true,
     title: "Ping-pong practice machine",
@@ -267,6 +287,11 @@ export const projects: Project[] = [
   {
     id: 19,
     slug: "fleetbus",
+    featured: {
+      order: 1,
+      image: "/ink/fleetbus/bench.webp",
+      story: "I took the battery monitor offline to see how long the other controller would trust stale data. It entered limp-home mode in 519.6 ms, just inside the 520 ms limit.",
+    },
     order: 4,
     report: true,
     title: "FleetBus",
