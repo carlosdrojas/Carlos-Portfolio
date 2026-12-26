@@ -40,7 +40,7 @@ export const projects: Project[] = [
     },
     order: 2,
     report: true,
-    fullTitle: "ARCA: Fleet Root-Cause Response Engine",
+    fullTitle: "ARCA: Automated Root Cause Analysis",
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
     kicker: "Base Power × AITX Hackathon · Team of 3",
     categories: ['systems', 'ml'],
