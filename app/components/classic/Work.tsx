@@ -1,14 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Search, ChevronRight, LayoutGrid, List } from 'lucide-react';
-import { LEAD_COUNT, projects, type Project } from '../../data/projects';
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { projects, type Project } from '../../data/projects';
 import Technologies from './Technologies';
 import ProjectLinks from './ProjectLinks';
-import { ProjectVisual, hasVisual } from './Writeups';
 
 const categories = {
-  all: 'All',
+  all: 'All categories',
   hardware: 'Hardware',
   systems: 'Systems',
   apps: 'Apps',
@@ -16,21 +15,31 @@ const categories = {
   reports: 'Reports',
 } as const;
 
-const previews: Record<number, string> = {
-  18: 'Our team of four needed motor drivers for a ping-pong launcher and had no time to order them. I suggested taking apart a hobby drone from Walmart. Its parts drove the flywheels. We placed fourth out of 20 teams.',
-  19: 'I pulled the battery controller offline and timed the other board’s response. It entered limp-home mode in 519.6 ms and recovered in just over a second.',
-  11: 'When a home battery fails, someone has to decide between a restart and a truck. In 48 hours our team of three built software that decides. On simulated data it matched 40 of 47 faults and never called for replacing good hardware. I built the response engine.',
-  12: 'Battery parts can each pass their own tests and still fail together. FleetFlight tries every order of faults and messages, 1.29 million states in 38 seconds, then replays the shortest failure in 3D.',
-  16: 'It reads an ESPN league and answers the questions I used to guess at. It picks the best legal lineup, searches every trade up to 2-for-2 and re-runs 5,000 seasons to show what a trade does to your playoff odds. You can try the demo league now.',
-  17: 'I built a browser extension and a TypeScript solver to find conflict-free schedules across 11,473 UT course sections.',
-};
-const catalog = [...projects].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title));
-const isLead = (p: Project) => (p.order ?? Infinity) <= LEAD_COUNT;
+type Category = keyof typeof categories;
+const catalog = [...projects].sort(
+  (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title),
+);
+const total = catalog.filter((p) => !p.partOf).length;
+const featured = catalog.filter((p) => p.featured).sort((a, b) => a.featured!.order - b.featured!.order);
+
+function Links({ project }: { project: Project }) {
+  return (
+    <div className="work-links">
+      <a className="ink-link" href={`/projects/${project.slug}`}>
+        {project.report ? 'Read report' : 'View project'} <span aria-hidden="true">→</span>
+      </a>
+      <ProjectLinks project={project} compact />
+    </div>
+  );
+}
 
 export default function Work() {
-  const [category, setCategory] = useState<keyof typeof categories>('all');
-  const [gallery, setGallery] = useState(true);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [category, setCategory] = useState<Category>('all');
+  const [archive, setArchive] = useState(false);
   const [query, setQuery] = useState('');
+  const [returnTo, setReturnTo] = useState('');
+
   useEffect(() => {
     function restore() {
       const legacy = projects.find((p) => location.hash === `#project-${p.id}`);
@@ -40,9 +49,12 @@ export default function Work() {
       }
       const params = new URLSearchParams(location.search);
       const group = params.get('category');
-      setCategory(group && Object.hasOwn(categories, group) ? (group as keyof typeof categories) : 'all');
-      setGallery(params.get('view') !== 'list');
-      setQuery(params.get('q') ?? '');
+      const selected = group && Object.hasOwn(categories, group) ? (group as Category) : 'all';
+      const term = params.get('q') ?? '';
+      setCategory(selected);
+      setQuery(term);
+      setArchive(params.get('view') === 'list' || selected !== 'all' || !!term);
+      if (location.hash.startsWith('#card-')) setReturnTo(location.hash.slice(1));
     }
     restore();
     window.addEventListener('popstate', restore);
@@ -52,14 +64,29 @@ export default function Work() {
       window.removeEventListener('hashchange', restore);
     };
   }, []);
-  function update(group: keyof typeof categories, cards: boolean, term: string) {
+
+  // The report's return link can target an archive row rendered only after URL restoration.
+  useEffect(() => {
+    if (!returnTo) return;
+    const card = document.getElementById(returnTo);
+    if (card instanceof HTMLDetailsElement) card.open = true;
+    card?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    card?.querySelector<HTMLElement>('summary, h3 a')?.focus({ preventScroll: true });
+    setReturnTo('');
+  }, [returnTo]);
+
+  function update(list: boolean, group: Category, term: string) {
+    if (archive !== list) {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ behavior: 'instant' });
+    }
     setCategory(group);
-    setGallery(cards);
+    setArchive(list);
     setQuery(term);
     const url = new URL(location.href);
     for (const [key, value] of Object.entries({
       category: group === 'all' ? '' : group,
-      view: cards ? '' : 'list',
+      view: list ? 'list' : '',
       q: term,
     })) {
       if (value) url.searchParams.set(key, value);
@@ -68,143 +95,101 @@ export default function Work() {
     url.hash = 'work';
     history.replaceState(null, '', url);
   }
-  const searching = query.trim() !== '';
+
+  const term = query.trim().toLowerCase();
   const results = catalog.filter(
     (p) =>
-      (!p.partOf || category === 'reports' || searching) &&
+      (!p.partOf || category === 'reports' || term) &&
       (category === 'all' || (category === 'reports' ? p.report : p.categories.includes(category))) &&
-      [p.title, p.summary, p.description, ...p.tags]
-        .join(' ')
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      [p.title, p.summary, p.description, ...p.tags].join(' ').toLowerCase().includes(term),
   );
-  const leads = gallery ? results.filter(isLead) : [];
-  const pictures = gallery ? results.filter((p) => !isLead(p) && hasVisual(p)) : [];
-  const rows = gallery ? results.filter((p) => !isLead(p) && !hasVisual(p)) : results;
 
   return (
-    <section id="work">
+    <section id="work" aria-labelledby="projects-heading">
       <div id="catalog">
-        <div className="ink-row">
-          <h2>Projects</h2>
-          <div className="view-options" role="group" aria-label="Project view">
-            <button type="button" aria-pressed={gallery} onClick={() => update(category, true, query)}>
-              <LayoutGrid size={16} />
-              Gallery
-            </button>
-            <button type="button" aria-pressed={!gallery} onClick={() => update(category, false, query)}>
-              <List size={17} />
-              List
-            </button>
-          </div>
-          <label className="ink-search">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              name="q"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label="Search by project or technology"
-              placeholder="Search name or tech…"
-              value={query}
-              onChange={(e) => update(category, gallery, e.target.value)}
-            />
-          </label>
+        <div className="catalog-heading">
+          <h2 ref={heading} tabIndex={-1} id="projects-heading">
+            {archive ? 'All Projects' : 'Featured Projects'}
+          </h2>
+          <button type="button" className="ink-link" onClick={() => update(!archive, 'all', '')}>
+            {archive ? '← Featured projects' : `All ${total} projects →`}
+          </button>
         </div>
-        <div className="filters">
-          {(Object.keys(categories) as (keyof typeof categories)[]).map((key) => (
-            <button
-              type="button"
-              key={key}
-              aria-pressed={key === category}
-              onClick={() => update(key, gallery, query)}
-            >
-              {categories[key]}
-            </button>
-          ))}
-          <small aria-live="polite">
-            {results.length} {results.length === 1 ? 'project' : 'projects'}
-          </small>
-        </div>
-        {leads.map((p) => (
-          <article className="feature-project" key={p.id}>
-            <a href={`/projects/${p.slug}`} aria-label={`Read about ${p.title}`}>
-              <ProjectVisual project={p} />
-            </a>
-            <div>
-              <Technologies items={p.tags} />
-              <h3>{p.title}</h3>
-              <p>{previews[p.id] ?? p.summary}</p>
-              <div className="card-links">
-                <a className="ink-link" href={`/projects/${p.slug}`}>
-                  Read the report
-                </a>
-                <ProjectLinks project={p} />
-              </div>
+        {archive ? (
+          <>
+            <div className="project-toolbar">
+              <input
+                type="search"
+                aria-label="Search by project or technology"
+                placeholder="Search by name or technology"
+                value={query}
+                onChange={(e) => update(true, category, e.target.value)}
+              />
+              <select
+                aria-label="Project category"
+                value={category}
+                onChange={(e) => update(true, e.target.value as Category, query)}
+              >
+                {Object.entries(categories).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </div>
-          </article>
-        ))}
-        {pictures.length > 0 && (
-          <div className="project-gallery">
-            {pictures.map((p) => (
-              <article key={p.id}>
-                <a href={`/projects/${p.slug}`}>
-                  <ProjectVisual project={p} />
-                  <h3>
-                    {p.title}
-                    <ChevronRight size={18} aria-hidden="true" />
-                  </h3>
-                  <p>{p.summary}</p>
-                </a>
-                <Technologies items={p.tags} />
-                <div className="card-links">
-                  {p.report && (
-                    <a className="ink-link" href={`/projects/${p.slug}`}>
-                      Read the report
+            <span className="sr-only" role="status">
+              {results.length} projects
+            </span>
+            {results.map((p) => (
+              <details name="projects" id={`card-${p.slug}`} key={p.id}>
+                <summary>
+                  {p.title}
+                  <small>{p.tags.slice(0, 2).join(' · ')}</small>
+                </summary>
+                <p>{p.summary}</p>
+                <Links project={p} />
+              </details>
+            ))}
+            {!results.length && (
+              <p>
+                No matches.{' '}
+                <button type="button" className="ink-link" onClick={() => update(true, 'all', '')}>
+                  Clear filters
+                </button>
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            {featured.map((p) => {
+              const image = p.featured?.image ?? p.image;
+              return (
+                <article id={`card-${p.slug}`} key={p.id} className="featured-work">
+                  {image && (
+                    <a className="work-photo" href={`/projects/${p.slug}`} aria-label={p.title}>
+                      <Image
+                        src={image}
+                        fill
+                        sizes="(max-width: 650px) 88vw, (max-width: 1260px) 37vw, 470px"
+                        alt=""
+                      />
                     </a>
                   )}
-                  <ProjectLinks project={p} />
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-        {rows.length > 0 && gallery && leads.length + pictures.length > 0 && (
-          <h3 className="more-projects">More projects</h3>
-        )}
-        {rows.map((p) => (
-          <article className="project-row" key={p.id}>
-            <a href={`/projects/${p.slug}`}>
-              <strong>{p.title}</strong>
-            </a>
-            <div>
-              <p>{p.summary}</p>
-              <Technologies items={p.tags} />
-              <div className="card-links">
-                {p.report && (
-                  <a className="ink-link" href={`/projects/${p.slug}`}>
-                    Read the report
-                  </a>
-                )}
-                <ProjectLinks project={p} />
-              </div>
-            </div>
-            <ChevronRight size={17} aria-hidden="true" />
-          </article>
-        ))}
-        {!results.length && (
-          <p>
-            No matching projects.{' '}
-            <button
-              type="button"
-              className="ink-link"
-              onClick={() => {
-                update('all', gallery, '');
-              }}
-            >
-              Clear filters
+                  <div>
+                    <h3>
+                      <a href={`/projects/${p.slug}`}>{p.title}</a>
+                    </h3>
+                    <Technologies items={p.tags} />
+                    <p>{p.featured?.story}</p>
+                    <Links project={p} />
+                  </div>
+                </article>
+              );
+            })}
+            <button type="button" className="ink-link browse-work" onClick={() => update(true, 'all', '')}>
+              Browse all {total} projects →
             </button>
-          </p>
+          </>
         )}
       </div>
     </section>

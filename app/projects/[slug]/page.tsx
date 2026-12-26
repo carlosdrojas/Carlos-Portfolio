@@ -112,7 +112,7 @@ export default async function Report(props: Props) {
         <Nav project />
         <main className="report" id="report">
           <div className="report-links">
-            <ProjectReturn />
+            <ProjectReturn slug={project.slug} />
             <PrintReport />
           </div>
           <header className="report-header">

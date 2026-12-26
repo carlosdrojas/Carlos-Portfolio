@@ -14,17 +14,17 @@ export interface Project {
   note?: string;
   // Filters on the classic page's work section.
   categories: ProjectCategory[];
-  // Hand-picked order on the homepage. The first LEAD_COUNT get large cards. Projects without one go last.
+  // Hand-picked order on the homepage. Projects without one go last.
   order?: number;
   // Slug of the page that groups this one. Grouped projects only show on the homepage under Reports or in a search.
   partOf?: string;
+  // Featured stories have their own order and can override the catalog image.
+  featured?: { order: number; story: string; image?: string };
   // One-line version of the description for compact cards.
   summary: string;
   // Small context line above the title, e.g. the event or course.
   kicker?: string;
 }
-
-export const LEAD_COUNT = 6;
 
 export type ProjectCategory = 'systems' | 'hardware' | 'ml' | 'apps';
 
@@ -32,6 +32,10 @@ export const projects: Project[] = [
   {
     id: 11,
     slug: "arca",
+    featured: {
+      order: 2,
+      story: "Restart a home battery or send a technician? I built the safety checks for ARCA’s recommendations. Our team got 40 of 47 simulated cases right and never recommended replacing a healthy battery.",
+    },
     order: 2,
     report: true,
     summary: "Automatic root-cause response for a home-battery fleet. Matched 40 of 47 faulted units with zero wrong hardware pulls.",
@@ -254,6 +258,10 @@ export const projects: Project[] = [
   {
     id: 18,
     slug: "ping-pong-machine",
+    featured: {
+      order: 3,
+      story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed fourth out of 20 teams.",
+    },
     order: 1,
     report: true,
     title: "Ping-pong practice machine",
@@ -267,6 +275,11 @@ export const projects: Project[] = [
   {
     id: 19,
     slug: "fleetbus",
+    featured: {
+      order: 1,
+      image: "/ink/fleetbus/bench.webp",
+      story: "I took the battery monitor offline to see how long the other controller would trust stale data. It entered limp-home mode in 519.6 ms, just inside the 520 ms limit.",
+    },
     order: 4,
     report: true,
     title: "FleetBus",

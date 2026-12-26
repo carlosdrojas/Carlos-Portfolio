@@ -2,7 +2,13 @@ import { CirclePlay, ExternalLink, Github } from 'lucide-react';
 import type { Project } from '../../data/projects';
 
 // Places to see the project outside its own page. The portfolio doesn't link to itself.
-export default function ProjectLinks({ project: p }: { project: Project }) {
+export default function ProjectLinks({
+  project: p,
+  compact = false,
+}: {
+  project: Project;
+  compact?: boolean;
+}) {
   const links = [
     p.githubUrl && { href: p.githubUrl, text: 'GitHub', Icon: Github },
     p.liveUrl && p.slug !== 'portfolio' && { href: p.liveUrl, text: 'Live site', Icon: ExternalLink },
@@ -12,8 +18,9 @@ export default function ProjectLinks({ project: p }: { project: Project }) {
     <>
       {links.map(({ href, text, Icon }) => (
         <a key={href} className="project-link" href={href} aria-label={`${text} for ${p.title}`}>
-          <Icon size={16} aria-hidden="true" />
+          {!compact && <Icon size={16} aria-hidden="true" />}
           {text}
+          {compact && <span aria-hidden="true">↗</span>}
         </a>
       ))}
     </>

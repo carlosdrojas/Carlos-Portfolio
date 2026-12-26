@@ -4,18 +4,18 @@ import { useEffect, useState } from 'react';
 import { Printer, ArrowLeft } from 'lucide-react';
 import ShellDemoModal from '../ShellDemoModal';
 
-export function ProjectReturn() {
+export function ProjectReturn({ slug }: { slug: string }) {
   const [url, setUrl] = useState('/#work');
   useEffect(() => {
     const from = document.referrer && new URL(document.referrer);
     if (from && from.origin === location.origin && ['/', '/classic'].includes(from.pathname)) {
-      setUrl(from.pathname + from.search + '#work');
+      setUrl(from.pathname + from.search + `#card-${slug}`);
     }
-  }, []);
+  }, [slug]);
   return (
     <a href={url}>
       <ArrowLeft size={16} aria-hidden="true" />
-      All projects
+      Back to projects
     </a>
   );
 }
