@@ -60,7 +60,7 @@ export const projects: Project[] = [
     report: true,
     summary: "Model checker for battery firmware: 1.29M states in about 38 s, with 3D replay.",
     categories: ['systems', 'apps'],
-    title: "FleetFlight",
+    title: "FleetFlight: Battery Firmware Model Checker",
     description: "Pre-release verification for distributed battery firmware. A bounded model checker explores every allowed ordering of faults and messages across a BMS, hub, and inverter, returns the shortest failing sequence for each violated safety invariant, replays it deterministically, and generates a pytest regression. A full check covers 1.29 million states in about 38 seconds. Includes a CLI, a CI gate, and a React dashboard that runs the same Python checker live in the browser via Pyodide with 3D replay and pytest export.",
     image: "/fleetflight.jpg",
     tags: ["Python", "React", "TypeScript", "three.js"],
@@ -90,6 +90,10 @@ export const projects: Project[] = [
   {
     id: 1,
     slug: "formcoach",
+    featured: {
+      order: 8,
+      story: "I built a vertical-jump coach that runs entirely in your browser. It tracks 33 body points, splits each rep into load, takeoff and landing, and gives scored cues with drills. No video leaves your device.",
+    },
     order: 15,
     summary: "Jump-form analysis with MediaPipe Pose, entirely in the browser.",
     categories: ['ml', 'apps'],
@@ -146,6 +150,10 @@ export const projects: Project[] = [
   {
     id: 10,
     slug: "pathsong",
+    featured: {
+      order: 7,
+      story: "Can sound alone guide someone across a room? In our study, 87 of 88 trials with the screen blocked reached the target. In the 3D demo, I made the sound follow the planned route while you steer.",
+    },
     report: true,
     order: 10,
     summary: "Navigation by directional sound, tested across 11 audio conditions.",
