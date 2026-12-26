@@ -282,7 +282,7 @@ export const projects: Project[] = [
     id: 18,
     slug: "ping-pong-machine",
     featured: {
-      order: 4,
+      order: 1,
       story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed fourth out of 20 teams.",
     },
     order: 1,
@@ -299,7 +299,7 @@ export const projects: Project[] = [
     id: 19,
     slug: "fleetbus",
     featured: {
-      order: 1,
+      order: 4,
       image: "/ink/fleetbus/bench.webp",
       story: "I took the battery monitor offline to see how long the other controller would trust stale data. It entered limp-home mode in 519.6 ms, just inside the 520 ms limit.",
     },
