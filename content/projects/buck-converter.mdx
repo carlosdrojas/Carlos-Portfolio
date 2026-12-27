@@ -1,3 +1,9 @@
+## Choosing the duty cycle
+
+At the design point, a 20 V input spends a quarter of each switching period connected to the inductor. An ideal buck converter averages that to 5 V. At 50 kHz each cycle lasts 20 microseconds, giving the high-side switch about 5 microseconds on. Those are design calculations. Our bench checks focused on the gate timing and current waveform.
+
+We laid out a two-layer board in KiCad with a TPS2832 driver, two power MOSFETs, a 100 µH inductor and 16 test points. A 0.5 Ω resistor turns the inductor current into a voltage we can amplify and probe.
+
 ## The board
 
 <Model name="buck" />

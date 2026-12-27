@@ -1,9 +1,24 @@
-## From frames to a jump
+## Which frame counts as takeoff?
 
-A knee angle by itself doesn’t tell you whether the person is loading for a jump or absorbing a landing. I used a state machine to keep the phase alongside each frame.
+A bent knee looks much the same on the way down into a jump and on the way back from one. I needed to place each measurement within the rep before I could give a useful cue. FormCoach uses MediaPipe’s 33 body landmarks and keeps the video, replay and rep history on the device.
 
-<Diagram nodes={[["Video frame", "Pose landmarks in the browser", "Joints"], ["Phase tracking", "Identify load, takeoff and landing", "Rep"], ["Feedback", "Replay joint motion and compare reps"]]} caption="Functional overview." />
+<ProjectImage />
 
-## Measurement limits
+## Reading a standing jump
 
-The replay lets the user check whether the skeleton followed their body. Camera placement and missing landmarks can change the estimates. I don’t have a force-plate comparison for jump height.
+The detector smooths the estimated center of mass and its vertical velocity. Image coordinates increase downward, so the highest point in a jump has the smallest vertical coordinate. I use that point to split the search for the crouch from the search for the landing.
+
+<Results columns={["Decision","Rule in the standing-jump detector"]} rows={[
+  ["Establish rest height","Average the first five smoothed positions."],
+  ["Reject small movements","Stay idle if the rise is under 0.02 in normalized image coordinates."],
+  ["Locate the crouch","Find the lowest body position before the peak."],
+  ["Estimate takeoff","Start with the upward crossing of the baseline and refine it using both ankles’ vertical velocity."]
+]} caption="These are video heuristics. The camera cannot sense the instant the feet lose contact with the ground." />
+
+## Checking a rep
+
+Start upright and keep both feet in frame. Starting in a crouch moves the baseline, and an ankle hidden behind a leg can shift the takeoff marker. The skeleton replay lets you scrub through those frames before acting on a cue about knee alignment or arm timing.
+
+I use the height estimate to compare reps from the same camera setup. I haven’t validated it against a force plate.
+
+[Read the standing and approach detectors](https://github.com/carlosdrojas/FormCoach/blob/main/lib/analysis/phaseDetection.ts)

@@ -1,11 +1,17 @@
 ## A child can finish first
 
-A child may exit before its parent calls wait. The parent still needs the exit status. My teammate and I used semaphore-based synchronization so the parent can collect the result regardless of which process runs first.
+A child may exit before its parent calls wait. The parent still needs the exit status. My teammate and I kept a separate record for each child on the heap. The child saves its status there and signals a semaphore before exiting. If the parent is already waiting, it wakes up. If it gets there later, it can collect the saved result even though the child’s thread is gone.
 
-<Diagram nodes={[["User process", "Issue a system call", "Trap"], ["Kernel", "Validate addresses and manage descriptors", "Sync"], ["Parent and child", "Exchange completion status"]]} caption="Functional overview." />
-
-## Beyond system calls
-
-We added clock-based eviction, swap and frame pinning during system calls. Our file system used direct, indirect and doubly indirect blocks to let files grow.
+## Course test results
 
 <Results columns={["Suite","Passed","Scope"]} rows={[["User programs","75 of 75","Calls, argument passing and process lifetime"],["Virtual memory","90 of 90","Paging and eviction"],["File system","134 of 136","Two current-directory removal cases failed"]]} caption="Team results from the three course test suites. The remaining failures involved removing a working directory and the persistence variant." />
+
+## Keeping a buffer in memory
+
+A user program can pass a buffer that spans two pages to a single read. Checking just the first address leaves the kernel exposed to a fault halfway through the copy. We validated user memory and pinned frames during reads and writes so the clock eviction algorithm couldn’t reclaim a buffer while the kernel was using it.
+
+## Where a growing file puts its blocks
+
+We gave each inode 12 direct pointers. Block 13 needs a lookup through an indirect block. A doubly indirect pointer adds a second level for larger files. Small files avoid the extra lookups, while larger ones can grow without finding a contiguous stretch of disk.
+
+The two failing cases were both about removing a process’s current working directory. One checked the operation itself and the other checked what survived a restart.

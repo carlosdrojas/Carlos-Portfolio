@@ -1,7 +1,23 @@
-## Matching orders
+## Who gets the fill?
 
-At a single price level, earlier orders take priority. The project lets me change how those levels are stored while keeping that rule fixed.
+I built a C++23 matching engine where the best price wins, then the oldest order at that price. The interesting case is a trader changing an order while someone else is waiting behind it.
 
-<Diagram nodes={[["Input", "Parse or generate orders", "Event"], ["Order book", "Maintain price levels", "Match"], ["Fills", "Apply price and time priority"]]} caption="Functional overview." />
+Say Alice offers 40 shares at $25 and Bob offers 30 at the same price a moment later. A buyer wants 35 shares. Here are three independent versions of that trade.
 
-The project is paused. I’m not reporting throughput or latency numbers here.
+<Results columns={["Before the buy","Alice sells","Bob sells"]} rows={[
+  ["No change","35","0"],
+  ["Alice cuts her offer to 20","20","15"],
+  ["Alice raises her offer to 50","5","30"]
+]} caption="Example orders. Reducing size at the same price preserves priority. Increasing it sends Alice to the back." />
+
+## Why keep the slow version?
+
+My first book uses an ordered map for prices, a linked list for each queue and a hash table to find an order by ID. That last lookup lets a cancellation go straight to a resting order.
+
+I kept the baseline selectable as I added a pool of reusable orders and an array indexed by price tick. The array trades space for direct access. The same order stream can run through each version, so I can compare the resulting books before looking at timing.
+
+## Replay versus matching
+
+Synthetic orders exercise the matching rules above. Replaying NASDAQ ITCH messages is a different job. The exchange has already decided which trades happened. The parser rebuilds a book per symbol from those events.
+
+The full-day replay covered 268.7 million messages across 8,906 symbols. I checked quantities, book structure and checksums across implementations. The [benchmark notes](https://github.com/carlosdrojas/lob-engine/blob/main/RESULTS.md) separate the workloads and document the test machine.

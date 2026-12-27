@@ -1,7 +1,17 @@
-## Proposed workflow
+## One lecture, several study tools
 
-The design separates a short upload request from the slower work of generating materials.
+I wanted to upload a slide deck once, read a summary, then quiz myself on the same material. In the prototype, both tools start with a saved representation of the document. That gives me a way to regenerate the cards without parsing the original slides again.
 
-<Diagram nodes={[["Upload", "Ingest a document", "Queue"], ["Background work", "Prepare study materials", "Review"], ["Student", "Read summaries or use flashcards"]]} caption="Proposed workflow." />
+## Following a slide deck through the code
 
-This is a prototype. I have not verified a complete upload-to-output run.
+1. The Express API queues an ingestion job with the file location, original name, content type and owner.
+2. A BullMQ worker sends that information about the file to a Python extraction service. The service returns metadata and document structure.
+3. The worker saves both in PostgreSQL, then queues separate summary and flashcard jobs in Redis. Each gets the ID of the saved document.
+
+The repository also has a worker for audio. The ingestion step only queues the first two outputs automatically.
+
+## What does 100% mean?
+
+The ingestion worker reports 60% after extraction, 80% after saving the document and 100% once both follow-up jobs are queued. At that last point the student could still have zero cards to read.
+
+I haven’t verified a complete run. The first integration test I’d run would interrupt the worker after the summary job is queued. A retry needs to recover the missing cards without creating a second copy of the same lecture.

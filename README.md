@@ -1,3 +1,9 @@
+## Project pages
+
+Each slug in `app/data/projects.ts` needs a matching `content/projects/<slug>.mdx` file. The header displays the summary. The body comes entirely from MDX. Use `<ProjectImage />` where the catalog photo helps explain the build.
+
+Lead with a decision, failure, or result specific to the project. Show how it works with a trace, measurement, example, demo, or source link. Label illustrative data, distinguish team work from individual contributions, and separate design targets from measurements. Use descriptive second-level headings for the page navigation. Run `npm run build` to render every project. For downloadable reports, refresh the PDFs with `npm run reports` after building.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

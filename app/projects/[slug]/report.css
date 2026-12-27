@@ -166,55 +166,29 @@
 .evidence-photo ol {
   margin-top: 0.5em;
 }
-.diagram ol {
-  display: flex;
-  align-items: stretch;
-  list-style: none;
-}
-.diagram li {
-  display: flex;
-  align-items: center;
-  flex: 1 1 0;
+.intersection {
   min-width: 0;
-}
-.diagram li:not(:last-child) {
-  flex: 1.42 1 0;
-}
-.diagram li div {
+  padding: 1em;
   border: 1px solid var(--rule);
-  border-top: 3px solid var(--link);
-  border-radius: 6px;
-  padding: 0.95em 0.75em;
-  align-self: stretch;
-  flex: 1;
-  min-width: 0;
-  background: color-mix(in srgb, var(--paper), var(--ink) 4%);
-  font-size: 0.88em;
-  line-height: 1.38;
+  border-radius: 8px;
 }
-.diagram li:nth-child(2) div {
-  border-top-color: #55bcab;
-}
-.diagram li:nth-child(3) div {
-  border-top-color: #d9a659;
-}
-.diagram b {
-  display: block;
+.intersection legend {
   color: var(--ink);
-  margin-bottom: 0.35em;
-}
-.diagram .wire {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 30%;
-  font-size: 0.72em;
   font-weight: 650;
-  color: var(--link);
-  text-align: center;
+  padding: 0 0.4em;
 }
-.wire svg:last-child {
-  display: none;
+.intersection label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 44px;
+  margin-right: 1.5em;
+  cursor: pointer;
+}
+.intersection input {
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: var(--link);
 }
 .measurements table {
   width: 100%;
@@ -304,25 +278,6 @@
   .report-header {
     margin: 2em 0 1.8em;
   }
-  .diagram ol {
-    display: block;
-  }
-  .diagram li {
-    flex-direction: column;
-  }
-  .diagram .wire {
-    flex-direction: row;
-    justify-content: center;
-    gap: 1em;
-    width: 100%;
-    padding: 0.35em;
-  }
-  .wire svg:last-child {
-    display: block;
-  }
-  .wire svg:first-child {
-    display: none;
-  }
   .measurements table {
     font-size: 0.8em;
   }
@@ -360,9 +315,6 @@
   .measurements td,
   .measurements th {
     padding: 0.42em;
-  }
-  .report-body .diagram li div {
-    padding: 0.65em;
   }
   .report-body > ul,
   .report-body > ol {
@@ -457,7 +409,6 @@
   .tech-labels li {
     font-size: 8.5pt;
   }
-  .diagram li div,
   .tech-labels li,
   .measurements thead {
     print-color-adjust: exact;

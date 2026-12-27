@@ -10,7 +10,8 @@ import Contact from '../../components/classic/Contact';
 import Technologies from '../../components/classic/Technologies';
 import ProjectLinks from '../../components/classic/ProjectLinks';
 import { ProjectVisual } from '../../components/classic/Writeups';
-import { Diagram, Photo, Video, Results } from '../../components/classic/Evidence';
+import Intersection from '../../components/report/Intersection';
+import { Photo, Video, Results } from '../../components/classic/Evidence';
 import { PrintReport, ProjectReturn, ScopePlot, ShellButton } from '../../components/classic/ReportTools';
 import Graph from '../../components/report/Graph';
 import Sequence from '../../components/report/Sequence';
@@ -165,15 +166,10 @@ export default async function Report(props: Props) {
               )}
             </aside>
             <article className="report-body">
-              {!project.report && (
-                <>
-                  <p>{project.description}</p>
-                  {!source.includes('<Model ') && <ProjectVisual project={project} />}
-                </>
-              )}
               <Content
                 components={{
-                  Diagram,
+                  Intersection,
+                  ProjectImage: () => <ProjectVisual project={project} />,
                   Results,
                   Video,
                   Photo,
