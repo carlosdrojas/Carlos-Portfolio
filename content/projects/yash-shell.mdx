@@ -1,9 +1,20 @@
-## Who owns the terminal?
+## One pipeline, two processes
 
-A pipeline can contain several processes, but the user expects to suspend or resume the job as a unit. The shell has to keep track of those processes after handing the terminal back to the prompt.
+Take the command `printf hello | wc -c`. My C shell creates a pipe and forks twice. The left child connects standard output to the write end. The right child connects standard input to the read end. Each replaces its program image with the requested executable.
 
-<Diagram nodes={[["Command line", "Parse a pipeline", "Fork"], ["Child processes", "Wire pipes and redirect file descriptors", "Wait"], ["Job table", "Track running and suspended jobs"]]} caption="Functional overview." />
+There’s an easy way to hang this command. If the shell keeps a copy of the write end open, `wc` can read all five bytes and still wait forever for end of file. Closing unused descriptors in the parent matters just as much as connecting the children.
+
+## Who gets Ctrl+Z?
+
+I put both children in the same process group and use `tcsetpgrp` to give that group the terminal. A keyboard stop then reaches the whole pipeline. The shell waits for process state changes with `waitpid` and takes back the terminal before displaying another prompt.
 
 ## Try job control
 
-In the browser demo, run `sleep 10`, press Ctrl+Z and run `jobs`. Resume it with `bg`. The browser simulates the shell. The C version uses Unix processes.
+Use **Try the shell** above for a simulated session. The browser models these commands. The C program uses Unix signals and process groups.
+
+<Results columns={["Input","What to watch for"]} rows={[
+  ["sleep 10","The foreground command holds the prompt."],
+  ["Ctrl+Z, then jobs","The prompt returns and the stopped job stays in the job list."],
+  ["bg","The job resumes while you keep the prompt."],
+  ["fg","If the job is still running, it owns the terminal again."]
+]} caption="Run the last two commands before the sleep finishes." />

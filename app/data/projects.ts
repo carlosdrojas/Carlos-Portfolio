@@ -245,14 +245,13 @@ export const projects: Project[] = [
   {
     id: 7,
     slug: "traffic-light",
-    summary: "An embedded state machine for a traffic intersection.",
+    summary: "Two roads and a pedestrian crossing share a 12-state controller on a TI MSPM0.",
     categories: ['hardware'],
     title: "Traffic Light FSM",
-    description: "A real-time traffic light controller implemented as a finite state machine on an embedded system, demonstrating low-level programming and timing control.",
+    description: "We wired three switches and two sets of traffic lights to a LaunchPad and used its RGB LED for the pedestrian signal.",
     image: "/TrafficFSM.jpg",
-    tags: ["C", "Assembly"],
-    // githubUrl: "https://github.com/username/ai-chatbot",
-    // liveUrl: "https://chatbot-demo.vercel.app"
+    tags: ["C", "MSPM0", "GPIO", "SysTick"],
+    note: "Lab 4 · Built with Grant Osinde",
   },
   {
     id: 8,

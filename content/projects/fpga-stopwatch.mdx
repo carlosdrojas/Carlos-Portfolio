@@ -1,7 +1,19 @@
-## Separating control and time
+## What keeps running when you press pause?
 
-The controller decides when the count should run and which direction it should take. The datapath holds the count while the display logic cycles through digits.
+The number on a paused stopwatch should stay still. The Basys3 circuitry driving the four digits has to keep moving. I wrote the timer in Verilog and separated the decision to change the count from the work of lighting the display.
 
-<Diagram nodes={[["Buttons", "Start and mode inputs", "Control"], ["Verilog datapath", "Count up or down", "Digits"], ["Basys3 display", "Multiplex the seven segments"]]} caption="Functional overview." />
+## One value, two directions
 
-I used ModelSim for simulation and tested the design on the Basys3 board.
+I started with a high-level state machine. The controller handles the push buttons and decides when to count and in which direction. The datapath holds the value and performs the update. That lets the same hardware serve as a stopwatch and a countdown timer.
+
+<Results columns={["Control","Starting count","After one count interval"]} rows={[
+  ["Run up","0100","0101"],
+  ["Hold","0100","0100"],
+  ["Run down","0100","0099"]
+]} caption="Illustrative digit values. The countdown case crosses two digit boundaries in one update." />
+
+## Four digits sharing seven wires
+
+The digits share segment lines. To show 0099, the scan selects each position in turn and drives the segments for its numeral. Freeze that scan along with the count and only the selected position stays lit.
+
+I simulated the logic in ModelSim and tested it on the Basys3. Simulation lets me inspect the count across a tick. On the board I can see whether the digits appear together and stay readable during a pause.

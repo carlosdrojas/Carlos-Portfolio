@@ -1,7 +1,19 @@
-## Scoring from a phone
+## Between interviews
 
-The professionals scoring interviews needed to submit results from their phones while the committee followed the standings. I used a shared sheet as the handoff between those two views.
+At UT Austin’s Ready Set Go event on October 22, 2026, more than 50 students took part in speed interviews. Professionals awarded boosts from their phones. I built the scoring site so the ALPFA committee could see standings during the event and skip counting paper cards afterward.
 
-<Diagram nodes={[["Phone", "Submit a score", "HTTP"], ["Apps Script", "Record each submission", "Sheet"], ["Leaderboard", "Show the event standings"]]} caption="Functional overview." />
+I hosted the page on GitHub Pages and sent scores to Google Apps Script. That let interviewers open it without sorting out which Google account their phone was using.
 
-The site was used at the October 2026 event.
+## What happens after a wrong tap?
+
+<Results columns={["Action","Effect on the score sheet"]} rows={[
+  ["Score the same student again","The new entry replaces that interviewer’s earlier boost. The old row stays marked void."],
+  ["Undo within 60 seconds","The boost drops out of the total and becomes available to the interviewer again."],
+  ["Notice a mistake later","A committee member can void the entry from the admin page."]
+]} caption="Each professional can have one active score per student. Only active scores count toward boost limits." />
+
+## Two phones, one sheet
+
+If two requests check a limit at the same time, both could see one boost left. I used an Apps Script lock around writes so the second request sees the first change. Undo and admin edits use the same lock.
+
+Every submission rebuilds the live monitor and leaderboard. Total points decide the ranking, then the highest single boost, then the average. The committee can check individual submissions against the standings without rebuilding the totals by hand.

@@ -1,9 +1,17 @@
-## The board
+## From the LaunchPad to a handheld
+
+Grant and I wrote the game in C for [ECE 319K](/projects/ece-319k). Later, at PCB Camp, we designed a board around the MSPM0 LaunchPad with an SPI display, a slide potentiometer, buttons and an audio amplifier.
 
 <Model name="invaders" />
 
-## The display that didn’t work
+## Why the first screen stayed blank
 
-The display didn’t work on our first board. We had drawn the footprint for the wrong type of display. We fixed it and had a new board made, and the game ran on it. I also found and reworked a few bad solder joints along the way.
+I found a few bad solder joints and reworked them, but the display had a bigger problem. We had laid out the footprint for the wrong display. We corrected the footprint in KiCad and had another board fabricated. The game ran on the replacement.
 
-<Diagram nodes={[["Controls", "Read joystick and button inputs", "Update"], ["MSPM0", "Advance game state", "Draw"], ["Display", "Render the next frame"]]} caption="How the game runs." />
+## What fits in one frame
+
+The player moves with the slide potentiometer and gets three lives against two rows of eight enemies. We reserved three projectile slots for the player and three for enemies. That puts a fixed upper bound on how many moving shots the game has to track.
+
+A timer interrupt sets a flag 30 times per second. The main loop reads buttons once per frame and handles the game and display work. Press just after a poll and it can take about 33 ms just to read the button, before the LCD shows the result.
+
+The course supplied the display driver, sprites and sound samples. We built the game logic, scorekeeping and English and Spanish menus around them.

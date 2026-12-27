@@ -1,7 +1,21 @@
-## Timing an intersection
+## Who goes first?
 
-The state gives the current lights and the time to hold them. The next state depends on the inputs when that interval ends.
+For [ECE 319K](/projects/ece-319k), Grant and I built a miniature intersection on a breadboard. We used switches for cars on two roads and a pedestrian waiting to cross. The tricky part was deciding who gets the next turn when everyone keeps asking.
 
-<Diagram nodes={[["Inputs", "Read the current conditions", "State"], ["Transition logic", "Choose the next timed phase", "Output"], ["Signals", "Drive the lights for that phase"]]} caption="Functional overview." />
+With all three switches held, south gets green first. The pedestrian crosses next, then west gets green. It takes **7.25 seconds** to get back to south. Turn off the pedestrian request below and the two roads alternate every 2.25 seconds.
 
-A useful review is to trace a full cycle with competing requests and check that conflicting directions never receive green together.
+<Intersection />
+
+## Why three states look identical
+
+After south, after west and after the crossing, the lights all look the same for 750 ms. Both roads show red and the pedestrian signal says stop. Those three rows in our table remember who just went. That history breaks the tie when all three switches are down.
+
+We used four more rows just to blink the red pedestrian light twice. Each holds its output for 250 ms. Both car signals stay red even when the pedestrian LED goes dark.
+
+<ProjectImage />
+
+## What the switches can miss
+
+The C loop writes a light pattern, waits in 10 ms increments using SysTick, then reads three adjacent GPIO pins. Three bits give eight possible combinations, so each of the 12 rows has eight possible destinations.
+
+That order matters. Tap and release the walk switch entirely within a one-second green and the controller can miss it. A real crossing would need to remember the press until the pedestrian gets a turn.

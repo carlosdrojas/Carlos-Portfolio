@@ -1,7 +1,19 @@
-## Working with records
+## When a name matches twice
 
-I kept the records in arrays and custom Java structures. A lookup ends with the matching cyclone records printed at the command line.
+I built a command-line record manager in Java using arrays and custom data structures. Cyclone names make an interesting search problem because a name can come back in a later season. Printing the first matching record can give a plausible answer while leaving out half the result.
 
-<Diagram nodes={[["Command line", "Read the requested operation", "Lookup"], ["Java records", "Store and retrieve cyclone data", "Output"], ["Terminal", "Display matching records"]]} caption="Functional overview." />
+## A small lookup example
 
-This was an exercise in data structures. I did not benchmark it against a production database.
+Here’s a fictional dataset to illustrate the difference between finding one row and collecting matches. The labels are examples, separate from the original program’s data.
+
+<Results columns={["Array position","Storm","Season"]} rows={[
+  ["0","Rowan","2011"],
+  ["1","Vale","2014"],
+  ["2","Rowan","2017"]
+]} caption="A search for Rowan needs positions 0 and 2. A search for Vale needs only position 1." />
+
+For a simple scan, I can print a match as soon as I find it, then keep moving. A missing name and a repeated name both require checking the last occupied slot. The difference is how many records reach the terminal.
+
+## When an index would help
+
+If I were running the same searches repeatedly, I’d add a map from each name to a list of matching records. Mapping to one record would recreate the original ambiguity. The list costs extra memory and has to stay current whenever a record changes. For a small classroom dataset, the array makes that tradeoff easy to see.

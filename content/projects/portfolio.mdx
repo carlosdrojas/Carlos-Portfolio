@@ -1,7 +1,15 @@
-## Two views of the same work
+## Two ways into the same project
 
-The lab bench and the Classic page both use the same project list. A link from the pegboard opens the same writeup a recruiter can reach from a search result.
+Someone following a résumé link can go straight to a measurement. Someone exploring the [3D room](/room) can pick a project off the bench. I wanted both visitors to land on the same page, even if one never loads the room.
 
-<Diagram nodes={[["Project catalog", "Titles, tags and summaries", "Slug"], ["MDX writeups", "Diagrams, measurements and media", "Build"], ["Next.js", "Static pages with direct links"]]} caption="Functional overview." />
+Take [FleetBus](/projects/fleetbus). Its catalog entry supplies the title, tags and short description. The project page reads a matching MDX file, and the waveform on that page comes from the [bench capture](/ink/fleetbus/can-tx.csv).
 
-I keep the 3D scene on a separate route so someone opening a report doesn’t have to load the interactive bench first.
+## How the scope plot gets its data
+
+During the Next.js build, I read the capture on the server and keep the first 160 ms. The interactive plot gets those samples and can zoom into the first 501 points. The download still contains the original recording, so a reader can inspect more than the plotted window.
+
+## Keeping a printed copy useful
+
+My export script opens the built HTML locally in Chrome, inlines the styles and images and substitutes stills for videos. That gives me a [FleetBus PDF](/reports/fleetbus.pdf) from the same text as the web report. The script also rewrites local links so the schematic and raw measurements are reachable from a saved copy.
+
+[Project catalog](https://github.com/carlosdrojas/Carlos-Portfolio/blob/main/app/data/projects.ts) · [PDF exporter](https://github.com/carlosdrojas/Carlos-Portfolio/blob/main/scripts/export-reports.mjs)

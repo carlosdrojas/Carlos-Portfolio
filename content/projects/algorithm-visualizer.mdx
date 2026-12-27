@@ -1,7 +1,22 @@
-## Same grid, different searches
+## Two moves or eight?
 
-Breadth-first search expands one layer at a time. Depth-first search follows a branch until it has to backtrack. I wanted that difference to be visible with the same walls and endpoints.
+Start in the top left of an empty grid three rows high and four columns wide. Put the goal in the bottom left. There’s a straight shot down the first column, but one of my searches takes the long way around three edges.
 
-<Diagram nodes={[["Grid", "Start, goal and walls", "Visit"], ["BFS or DFS", "Choose the next cell", "Draw"], ["Playback", "Show the order of exploration"]]} caption="Functional overview." />
+<Results columns={["Search","Cells visited","Route from start"]} rows={[
+  ["Breadth first","4","Down twice"],
+  ["Depth first","9","Right three, down twice, left three"]
+]} caption="Both runs use the same open grid. The visit count includes the start and goal." />
 
-Try a long corridor with a short side path to the goal. On an unweighted grid, breadth-first search finds a shortest route. Depth-first search can reach the goal by a longer one.
+## Why the routes split
+
+Both functions consider neighbors in the same order, down, up, right, left. From the start, only down and right are legal. Breadth-first search takes the oldest entry from its queue, so it goes down first. Depth-first search pops the newest entry off its stack, so it turns right.
+
+The direction order explains this particular detour. Reverse it and depth-first search can get lucky. Breadth-first search still finds a shortest route as long as each move costs the same.
+
+## What the animation shows
+
+The Next.js API sends back two things. The visit list tells React which cells to color in sequence. A separate map remembers which cell first discovered each neighbor. Following those links backward from the goal gives the route, skipping any dead ends the search explored.
+
+<ProjectImage />
+
+[Compare the two search loops on GitHub](https://github.com/carlosdrojas/AlgoVisualizer/blob/master/lib/algorithms.js)

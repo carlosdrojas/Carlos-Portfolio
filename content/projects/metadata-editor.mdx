@@ -1,7 +1,20 @@
-## Matching filenames to tracks
+## Getting an album back in order
 
-A track list copied from an image rarely matches the exact filenames on disk. Fuzzy matching lets the app associate the two before it writes track numbers and artwork.
+I built this Electron app for folders where the songs are all there but the only numbered track list is a screenshot. Tesseract.js reads the image. If I already have the list as text, I can skip OCR or enter the numbers by hand.
 
-<Diagram nodes={[["Track list", "OCR or pasted text", "Match"], ["Desktop app", "Compare filenames to track names", "Write"], ["FFmpeg", "Convert and embed metadata"]]} caption="Functional overview." />
+## One file per track
 
-Two songs with nearly identical titles are a case worth checking manually before a batch conversion.
+For each track, I strip the extension from each available filename and compare the words in the title and filename with a case-insensitive token-set score. The highest positive score wins. I log the pairing and remove that file from consideration.
+
+<Results columns={["Example track","Files still available","What can happen"]} rows={[
+  ["North","North Live.flac, North.wav","Both contain every word in the title. A tie goes to the first file."],
+  ["North Live","North.wav","If the live cut was taken first, the second match is wrong too."]
+]} caption="Illustrative filenames. A high score can hide a swapped studio and live recording." />
+
+## Before conversion
+
+The matcher works in track order and accepts even a weak positive match. I check the log for duplicate titles, live cuts and remixes. For those albums, manual numbering can save a second conversion.
+
+The Electron renderer hands the work to Node through an IPC bridge. The bundled FFmpeg converts MP3, WAV or FLAC to M4A and writes the album, artist, title, disc, track and cover art.
+
+[Download version 1.0.0](https://github.com/carlosdrojas/MetaEditor/releases/tag/v1.0.0) · [Read the matcher](https://github.com/carlosdrojas/MetaEditor/blob/main/src/processing.js)

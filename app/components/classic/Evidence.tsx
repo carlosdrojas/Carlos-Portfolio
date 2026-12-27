@@ -1,31 +1,5 @@
 import type { ReactNode } from 'react';
 import Image from 'next/image';
-import { ArrowRight, ArrowDown } from 'lucide-react';
-
-export function Diagram({ caption, nodes }: { caption: string; nodes: string[][] }) {
-  return (
-    <figure className="diagram">
-      <ol>
-        {nodes.map(([name, detail, signal], index) => (
-          <li key={name}>
-            <div>
-              <b>{name}</b>
-              <span>{detail}</span>
-            </div>
-            {index < nodes.length - 1 && (
-              <span className="wire">
-                {signal}
-                <ArrowRight aria-hidden="true" />
-                <ArrowDown aria-hidden="true" />
-              </span>
-            )}
-          </li>
-        ))}
-      </ol>
-      <figcaption>{caption}</figcaption>
-    </figure>
-  );
-}
 
 const VERDICTS: Record<string, string> = { Pass: 'pass', Fail: 'fail', Differs: 'open', Open: 'open', 'Not timed': 'none', 'Not tested': 'none' };
 

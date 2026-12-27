@@ -1,7 +1,19 @@
-## A 48-hour build
+## Seven encounters in one park
 
-The shortest way to understand the game is to follow a player action through the update loop. Movement changes which parts of the map the player can reach and which encounters can begin.
+Our team had 48 hours to make a playable Pygame adventure. Pick a dinosaur and explore with W, A, S and D. Touch an enemy to start a battle. The counter in the corner tracks how many of the seven enemies are left.
 
-<Diagram nodes={[["Player input", "Movement and actions", "Update"], ["Game world", "Resolve encounters", "Draw"], ["Pygame", "Render the current scene"]]} caption="Functional overview." />
+<ProjectImage />
 
-This is a team hackathon project. The linked repository contains the playable implementation.
+## Sliding along a wall
+
+The park is a single background image. A separate grid marks solid tiles, so the collision code can use rectangles without inspecting pixels in the artwork.
+
+Hold W and D together against a wall on the right. The game normalizes the direction so diagonal movement costs the same time per pixel as walking straight. It moves the hitbox horizontally first, pushes it back to the wall edge, then applies the vertical movement. You keep walking north even though you can’t go east.
+
+## When the map stops
+
+On contact, the level remembers the enemy and opens a battle with the player’s current health. Each frame now updates and draws the battle screen and returns before the map can move or trigger another encounter.
+
+The win check has two conditions. The enemy group has to be empty and the last battle screen has to be closed. That gives the player time to see the last result before the victory screen takes over.
+
+[Movement and collisions](https://github.com/emig23/dino-game/blob/main/characterDino.py) · [Level and battle transitions](https://github.com/emig23/dino-game/blob/main/level.py)
