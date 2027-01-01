@@ -282,7 +282,7 @@ export const projects: Project[] = [
     slug: "ping-pong-machine",
     featured: {
       order: 1,
-      story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed fourth out of 20 teams.",
+      story: "Our machine aims away from the player and counts returns. I designed the board, soldered both copies and tracked down three faults before we could play a full round. We placed second out of 20 teams.",
     },
     order: 1,
     report: true,

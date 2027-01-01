@@ -10,7 +10,7 @@ export const ROOM_SPOTS: Record<RoomSpotId, { name: string; role: string; title:
     name: 'Ping-pong rig',
     role: 'Final project',
     title: 'Ping-pong machine',
-    sub: 'The launcher my team of four built for our embedded systems lab. Fourth of 20 teams.',
+    sub: 'The launcher my team of four built for our embedded systems lab. Second of 20 teams.',
   },
   whiteboard: {
     name: 'Whiteboard',

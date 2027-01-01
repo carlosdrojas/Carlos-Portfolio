@@ -32,7 +32,7 @@ export function PingPongPanel() {
 }
 
 const NOW = [
-  { label: 'Ping-pong launcher', href: '/projects/ping-pong-machine', note: 'Finished. Fourth of 20 teams.' },
+  { label: 'Ping-pong launcher', href: '/projects/ping-pong-machine', note: 'Finished. Second of 20 teams.' },
   { label: 'FleetBus bench tests', href: '/projects/fleetbus', note: 'Finished. Two boards on a CAN bus, with measured fault behavior.' },
   { label: 'Project writeups', href: '/?category=reports#work', note: 'Test reports with the measurements, schematics and debugging notes.' },
 ];

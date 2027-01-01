@@ -123,7 +123,7 @@ export function Whiteboard() {
     g.fillText('DONE', 10, 84);
     g.fillStyle = '#1B1D21';
     g.font = '11px monospace';
-    ['- ping-pong: 4th of 20', '- FleetBus bench tests'].forEach((t, i) => g.fillText(t, 12, 102 + i * 15));
+    ['- ping-pong: 2nd of 20', '- FleetBus bench tests'].forEach((t, i) => g.fillText(t, 12, 102 + i * 15));
   };
   return (
     <group>
